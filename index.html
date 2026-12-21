@@ -46,6 +46,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--sh);font-weight:600}
 .vc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint)}
 .main{padding:22px clamp(14px,2.4vw,28px) 90px;max-width:1240px;width:100%}
+.presl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pres,.act{display:flex;gap:10px;align-items:flex-start}.pres>div,.act>div{min-width:0}.pres>div>span,.act>div>small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.pres i.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2F9E44;margin-right:6px;vertical-align:1px}
+.acth{margin:18px 0 10px;font-size:13px;color:var(--mut);font-weight:600}.actl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.act>div>span{font-size:14px}
 .viva{display:flex;flex-direction:column}.viva iframe{display:block;width:100%;border:0;background:var(--bg)}
 .vbar{display:flex;align-items:center;gap:10px;padding:6px clamp(14px,2.4vw,28px);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
 .vbar b{color:var(--ink);font-weight:600;white-space:nowrap}.vbar a{margin-left:auto;color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -55,6 +59,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line)}
  .bnav button{border:0;background:none;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:54px}.bnav button.on{color:var(--acc);font-weight:600}}
 .aviso{margin:12px clamp(14px,2.4vw,28px) 0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;font-size:13.5px;display:flex;gap:10px;align-items:center}
+.aviso.i{border-color:color-mix(in srgb,var(--acc) 40%,var(--line));background:color-mix(in srgb,var(--acc) 7%,var(--panel))}
 .aviso.w{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
 </style>
 <div class="shell">
@@ -222,13 +227,15 @@ const fd=x=>{if(!x)return 'sin fecha';const d=ddt(x);return `${DS[d.getDay()]} $
 const difD=(a,b)=>Math.round((ddt(a)-ddt(b))/864e5);
 const sumD=(x,n)=>{const d=ddt(x);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let sb=null,perfil=null,dueno=false,soloLectura=false,PERF=[],COT=[],ADMK='tao',cotF='Todos',abiertaC=null,confC=null;
+let ACT=[],PRES=[],tPing=0;
 let yo=null,ver=null,pg='hoy',kbF='todos',T=[],F=[],MIEM={},CFG={},ACC={},cargado={t:false},abiertaId=null,confirmar=null;
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const quien=()=>ver||yo;
 const abierta=t=>t.est!=='listo',atrasada=t=>abierta(t)&&t.due&&t.due<hoyISO();
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 const avatar=(k,s='')=>P[k]?`<span class="av ${s}" style="background:${P[k].col}">${P[k].nom[0]}</span>`:'';
-const puedeEscribir=()=>!!sb&&!!perfil&&!soloLectura;
+const mirando=()=>!!ver&&ver!==yo;
+const puedeEscribir=()=>!!sb&&!!perfil&&!soloLectura&&!mirando();
 const ADM=()=>P[ADMK]?.nom||'el administrador';
 
 // ── navegación ──
@@ -240,7 +247,7 @@ function nav(){const mias=T.filter(t=>t.who===quien()&&abierta(t)),nuevas=mias.f
  const q=quien();$('#me').innerHTML=q&&P[yo]?`${avatar(yo)}<div><b>${esc(P[yo].nom)}</b><span>${esc(P[yo].cargo)}</span></div><button id="salir">Salir</button>`:'';
  $('#nueva').hidden=!puedeEscribir()||!yo;
  if(dueno){$('#vc').hidden=false;$('#vcs').innerHTML=Object.keys(P).map(k=>`<button data-vc="${k}" class="${quien()===k?'on':''}">${esc(P[k].nom)}</button>`).join('')}}
-function ir(k){pg=k;pintar();window.scrollTo({top:0});try{history.replaceState(null,'','#'+k)}catch{}}
+function ir(k){pg=k;pintar();ping();window.scrollTo({top:0});try{history.replaceState(null,'','#'+k)}catch{}}
 
 // ── piezas ──
 const box=(t,body,ex='')=>`<section class="box"><div class="bh"><h3>${t}</h3><span class="sp"></span>${ex}</div><div class="bb">${body}</div></section>`;
@@ -296,9 +303,36 @@ V.equipo=()=>`<div class="ph"><div><h1>Equipo</h1><p>Quién hace qué, cuándo e
   return `<section class="box pc" style="--c:${p.col}"><div class="bb" style="padding-top:16px"><div class="pch">${avatar(k)}<div><h3>${p.nom}</h3><div class="pcc">${esc(p.cargo)} · ${AREA[p.a]}</div></div></div>
   <ul class="pcl">${PI[k].hace.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
   <div class="disp"><b>Disponibilidad:</b> ${esc(PI[k].disp)}${k==='martin'?(CFG.martinIni?cal14():' · <span style="color:var(--warn)">falta la fecha de inicio de su turno</span>')+(dueno?`<div class="sw" style="margin-top:8px">Primer día de un turno en su otro trabajo <input type="date" id="mIni" value="${esc(CFG.martinIni||'')}" style="width:auto;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel)"></div>`:''):''}</div>
-  <div class="disp"><button class="lnk" data-verde="${k}">${ab.length} ${ab.length===1?'tarea abierta':'tareas abiertas'}${at?` · <span style="color:var(--bad)">${at} atrasada${at>1?'s':''}</span>`:''} →</button></div></div></section>`}).join('')}</div>`;
+  <div class="disp"><button class="lnk" data-verde="${k}">${ab.length} ${ab.length===1?'tarea abierta':'tareas abiertas'}${at?` · <span style="color:var(--bad)">${at} atrasada${at>1?'s':''}</span>`:''} →</button></div></div></section>`}).join('')}</div>${dueno?actividadHtml():''}`;
+// ── actividad del equipo (solo el administrador) ──
+function ping(forzar){if(!perfil||!yo)return;const t=Date.now();if(!forzar&&t-tPing<20000)return;tPing=t;
+ sb.from('equipo_presencia').upsert({usuario:perfil.id,visto:new Date().toISOString(),donde:pg}).then(()=>{},()=>{})}
+async function cargarActividad(){if(!dueno)return;try{
+ const [a,p]=await Promise.all([sb.from('equipo_actividad').select('creado,usuario,tabla,accion,titulo,detalle').order('creado',{ascending:false}).limit(40),sb.from('equipo_presencia').select('usuario,visto,donde')]);
+ if(!a.error)ACT=a.data||[];if(!p.error)PRES=p.data||[];const b=$('#actBox');if(b)b.outerHTML=actividadHtml()}catch(e){console.error(e)}}
+const DONDE={hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels'};
+const EST={hacer:'Por hacer',curso:'En curso',listo:'Listo'};
+const persId=id=>{const pf=PERF.find(x=>x.id===id);return pf?persDe(pf.usuario):null};
+function haceT(ts){const s=(Date.now()-new Date(ts).getTime())/1000;if(s<90)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';
+ const d=new Date(ts);return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}
+function textoAct(a){const t=`«${esc(a.titulo||'')}»`,c=a.detalle||{},cam=Object.keys(c).filter(x=>x[0]!=='_');
+ if(a.tabla==='equipo_tareas'){if(a.accion==='crear')return `creó la tarea ${t}`;if(a.accion==='borrar')return `borró la tarea ${t}`;
+  if(c.estado)return `movió ${t} a <b>${esc(EST[c.estado[1]]||c.estado[1])}</b>`;
+  const otros=cam.filter(x=>!['vista','hecha'].includes(x));if(!otros.length&&c.vista)return `vio la tarea ${t}`;
+  const N={titulo:'el título',persona:'a quién le toca',vence:'la fecha',listo_cuando:'cuándo está lista',area:'el área'};return `editó ${t}${otros.length?' ('+otros.map(x=>N[x]||x).join(', ')+')':''}`}
+ if(a.tabla==='equipo_fechas')return a.accion==='crear'?`agregó la fecha ${t}`:a.accion==='borrar'?`borró la fecha ${t}`:`cambió la fecha ${t}`;
+ if(a.tabla==='equipo_cotizar'){if(a.accion==='crear')return `agregó ${t} a la lista para cotizar`;if(a.accion==='borrar')return `sacó ${t} de la lista para cotizar`;
+  if(Array.isArray(c.precio))return `cambió el precio de ${t}: ${pesos(c.precio[0])} → ${pesos(c.precio[1])}`;if(Array.isArray(c.estado))return `marcó ${t} como <b>${esc(c.estado[1])}</b>`;return `editó ${t} en la lista para cotizar`}
+ if(a.tabla==='editor_docs'){const q=c._coleccion==='hooks'?'el hook':'el reel';return a.accion==='crear'?`guardó ${q} ${t} en el editor`:a.accion==='borrar'?`borró ${q} ${t} del editor`:`cambió ${q} ${t} en el editor`}
+ return `cambió ${t}`}
+function actividadHtml(){
+ const gente=Object.keys(P).filter(k=>k!==yo).map(k=>{const pf=PERF.find(x=>x.usuario===P[k].usuario),pr=pf&&PRES.find(x=>x.usuario===pf.id),en=pr&&Date.now()-new Date(pr.visto).getTime()<150000;
+  return `<li class="pres">${avatar(k)}<div><b>${esc(P[k].nom)}</b><span>${pr?(en?'<i class="on"></i>En línea ahora':'Visto '+haceT(pr.visto))+(pr.donde?' · '+esc(DONDE[pr.donde]||pr.donde):''):'Todavía no entra al Cerebro'}</span></div></li>`}).join('');
+ const acts=ACT.map(a=>{const k=persId(a.usuario);return `<li class="act">${k?avatar(k):'<span class="av" style="background:var(--faint)">·</span>'}<div><span><b>${esc(k?P[k].nom:'Sistema')}</b> ${textoAct(a)}</span><small>${haceT(a.creado)}</small></div></li>`}).join('');
+ return `<section class="box" id="actBox" style="margin-top:18px"><div class="bh"><h3>Actividad del equipo</h3><span class="sp"></span><span class="pcc">Solo la ves tú</span></div><div class="bb">
+  <ul class="presl">${gente}</ul><h4 class="acth">Últimos cambios</h4>${acts?`<ul class="actl">${acts}</ul>`:'<p class="pcc">Todavía no hay cambios registrados. Desde ahora queda anotado quién mueve tareas, cambia la lista para cotizar o guarda reels.</p>'}</div></section>`}
 V.her=()=>{const q=quien(),xs=[...TOOLS].sort((a,b)=>(b.para.includes(q)?1:0)-(a.para.includes(q)?1:0));
- return `<div class="ph"><div><h1>Herramientas</h1><p>La lista para cotizar se abre aquí mismo. El editor de reels, la librería y el brief siguen en Claude por ahora: si alguna te pide acceso, avísale a ${esc(ADM())}.</p></div></div>
+ return `<div class="ph"><div><h1>Herramientas</h1><p>La lista para cotizar y el editor de reels se abren aquí mismo. La librería y el brief siguen en Claude por ahora: si alguna te pide acceso, avísale a ${esc(ADM())}.</p></div></div>
  <div class="tgr">${xs.map(x=>`<section class="box tcard ${x.para.includes(q)?'mio':''}"><span class="ti">${ic(x.ic)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p><div class="who">${x.para.map(k=>avatar(k,'s')).join('')}</div>${x.tipo==='interna'?`<button class="btn ${x.para.includes(q)?'p':''}" data-pg="h-${esc(x.k)}">Abrir</button>`:`<a class="btn ${x.para.includes(q)?'p':''}" href="${esc(x.u)}" target="_blank" rel="noopener">${x.tipo==='claude'?'Abrir en Claude':'Abrir'} ${ic('ext')}</a>`}</section>`).join('')}</div>`};
 V.rec=()=>`<div class="ph"><div><h1>Recursos</h1><p>Cómo funciona este espacio y reglas que cuidamos todos.</p></div></div>
  <div class="grid g2">${box('Cómo usar el Cerebro',`<ol class="step"><li><b>Hoy</b> te muestra tus tareas, tus herramientas y lo que viene.</li><li>Cuando te llega una tarea nueva, marca <b>Recibido</b>. Así ${esc(ADM())} sabe que la viste.</li><li>Muévela a <b>Empezar</b> cuando la tomes y a <b>Listo</b> cuando cumpla su «Listo cuando…».</li><li>Si una fecha no te da, cámbiala con <b>Editar</b> y avísale a ${esc(ADM())}.</li><li>Las reuniones y eventos van en <b>Calendario</b>.</li><li>Entras con tu usuario de Repers Academy. Si cambias tu contraseña, hazlo allá.</li></ol>`)}
@@ -368,12 +402,12 @@ function ajustarViva(){const box=$('#vivas');if(box.hidden)return;const f=box.qu
 addEventListener('resize',ajustarViva);
 V['h-editor']=()=>'';
 // ── avisos ──
-function avisos(){const a=[];if(soloLectura)a.push(['w','Puedes ver todo, pero no guardar cambios. Avísale a '+esc(ADM())+'.']);
+function avisos(){const a=[];if(mirando())a.push(['i',`👀 Estás mirando como <b>${esc(P[ver]?.nom||'')}</b>: es solo para mirar. <button class="lnk" data-vc="${esc(yo)}">Volver a mi vista</button>`]);if(soloLectura)a.push(['w','Puedes ver todo, pero no guardar cambios. Avísale a '+esc(ADM())+'.']);
  if(perfil&&!cargado.t&&cargado.lento)a.push(['w','Todavía no se pueden traer las tareas. Si sigue así, recarga la página en un rato.']);
  $('#avisos').innerHTML=a.map(([c,t])=>`<div class="aviso ${c}">${t}</div>`).join('')}
 
 // ── escribir ──
-async function escribir(fn,ok){if(!puedeEscribir()){toast('No tienes permiso para cambiar esto.');return false}
+async function escribir(fn,ok){if(mirando()){toast('Estás mirando como '+(P[ver]?.nom||'otra persona')+': es solo para mirar.');return false}if(!puedeEscribir()){toast('No tienes permiso para cambiar esto.');return false}
  try{const r=await fn();if(r&&r.error)throw r.error;if(ok)toast(ok);recargar();return true}
  catch(e){console.error(e);const m=String(e?.message||'');
   if(e?.code==='42501'||/row-level security|permission denied/i.test(m))toast('No tienes permiso para esto. Pídeselo a '+ADM()+'.');
@@ -418,7 +452,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.nueva||b.id==='nueva'){abrirForm();return}
  if(d.kbf){kbF=d.kbf;pintar();return}
  if(d.verde){kbF=d.verde;ir('tar');return}
- if(d.vc){ver=d.vc===yo?null:d.vc;pintar();return}
+ if(d.vc){ver=d.vc===yo?null:d.vc;pintar();avisos();return}
  if(d.pi!==undefined){const x=palItems[+d.pi];cerrarCapas();ir(x.k);return}
  if(d.delf){escribir(()=>sb.from('equipo_fechas').delete().eq('id',d.delf),'Fecha quitada');return}
  if(d.cf){cotF=d.cf;pintar();return}
@@ -470,7 +504,7 @@ let tRec=null,cargando=false,canal=null;
 function recargar(){if(!perfil)return;clearTimeout(tRec);tRec=setTimeout(async()=>{if(cargando){recargar();return}cargando=true;
  try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot()]);avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden)nav();else pintar()}
  catch(e){console.error(e);if(/JWT|token|session/i.test(String(e?.message||'')))mostrarLogin('Tu sesión venció: vuelve a entrar.')}finally{cargando=false}},250)}
-function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());canal.subscribe()}
+function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());if(dueno)canal.on('postgres_changes',{event:'INSERT',schema:'public',table:'equipo_actividad'},()=>cargarActividad());canal.subscribe()}
 async function iniciar(){const {data}=await sb.auth.getSession();if(!data.session){mostrarLogin();return}
  const {data:p,error}=await sb.from('academia_perfiles').select('id,usuario,nombre,rol,clave_temporal').eq('id',data.session.user.id).maybeSingle();
  if(error){mostrarLogin('No se pudo conectar. Revisa tu internet y vuelve a intentar.');return}
@@ -482,8 +516,10 @@ async function iniciar(){const {data}=await sb.auth.getSession();if(!data.sessio
   if(!yo){mostrarAviso('Falta tu ficha',`Tu cuenta (@${esc(p.usuario)}) todavía no está en el equipo del Cerebro. Pídele a ${esc(ADM())} que te agregue.`);return}
   ocultarLogin();await Promise.all([cargarTareas(),cargarFechas(),cargarCot()])}
  catch(e){console.error(e);mostrarLogin('No se pudo conectar. Revisa tu internet y vuelve a intentar.');return}finally{clearTimeout(tm)}
- avisos();pintar();suscribir()}
+ avisos();pintar();suscribir();ping(true);if(dueno)cargarActividad()}
 addEventListener('focus',()=>recargar());document.addEventListener('visibilitychange',()=>{if(!document.hidden)recargar()});setInterval(()=>{if(!document.hidden)recargar()},120000);
+setInterval(()=>{if(!document.hidden){ping(true);if(dueno&&pg==='equipo')cargarActividad()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(true)});
 function arrancar(){const h=location.hash.slice(1);if(h&&V[h])pg=h;
  if(!window.supabase||!window.CONFIG){mostrarLogin('No se pudo cargar la conexión. Recarga la página.');return}
  sb=window.supabase.createClient(CONFIG.url,CONFIG.clave,{auth:{persistSession:true,autoRefreshToken:true}});

@@ -40,6 +40,11 @@
     });
   })();
   listo.catch(() => {});
+  // abierto aparte (no dentro del Cerebro): avisa cada minuto que está en el editor, para la actividad del equipo
+  if (window.top === window) {
+    const ping = () => { if (sesion && !document.hidden) sb.from('equipo_presencia').upsert({ usuario: sesion.user.id, visto: new Date().toISOString(), donde: 'editor' }).then(() => {}, () => {}); };
+    listo.then(() => { ping(); setInterval(ping, 60000); document.addEventListener('visibilitychange', ping); }, () => {});
+  }
 
   async function funcion(nombre, cuerpo) {
     const { data } = await sb.auth.getSession();

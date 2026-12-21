@@ -310,7 +310,7 @@ function ping(forzar){if(!perfil||!yo)return;const t=Date.now();if(!forzar&&t-tP
 async function cargarActividad(){if(!dueno)return;try{
  const [a,p]=await Promise.all([sb.from('equipo_actividad').select('creado,usuario,tabla,accion,titulo,detalle').order('creado',{ascending:false}).limit(40),sb.from('equipo_presencia').select('usuario,visto,donde')]);
  if(!a.error)ACT=a.data||[];if(!p.error)PRES=p.data||[];const b=$('#actBox');if(b)b.outerHTML=actividadHtml()}catch(e){console.error(e)}}
-const DONDE={hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief'};
+const DONDE={hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief',editor2:'Editor nuevo (prueba)'};
 const EST={hacer:'Por hacer',curso:'En curso',listo:'Listo'};
 const persId=id=>{const pf=PERF.find(x=>x.id===id);return pf?persDe(pf.usuario):null};
 function haceT(ts){const s=(Date.now()-new Date(ts).getTime())/1000;if(s<90)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';

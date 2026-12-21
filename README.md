@@ -33,6 +33,12 @@ Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que ree
 - **IA**: el botón «Con IA» llama a `editor-ia`, que usa la llave de Claude guardada como secreto `ANTHROPIC_API_KEY` (créditos mensuales de la API del plan Max). La llave nunca llega a la página. Tope en `equipo_ajustes`, clave `ia`: gasto estimado del mes (`topeMensualUSD`, US$20) y usos por persona en 24 horas (`topeDiarioPersona`, 40). Cada uso queda en `editor_ia_uso`. Si la llave no está, el botón no aparece.
 - Dentro del Cerebro se abre en un marco que se carga una vez y queda abierto al cambiar de sección; también se puede abrir aparte en `editor/`.
 
+## Editor nuevo, en prueba (`editor2/`)
+
+- Link aparte: el editor de hoy (`editor/`) no cambia hasta que se apruebe este.
+- Suma los videos de la librería (agrupados: grabados por personas · dentro de la app · material Repers), una vista previa que corre y los textos en una línea de tiempo: cada texto tiene su tramo y su lugar sobre el video (se arrastra).
+- Usa las mismas bibliotecas, fuentes y emojis de `editor/`; guarda su borrador aparte en el navegador.
+
 ## Librería y brief (`libreria/`, `brief/`)
 
 - Se abren dentro del Cerebro (Herramientas) o aparte, con la misma cuenta.

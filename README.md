@@ -33,6 +33,12 @@ Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que ree
 - **IA**: el botón «Con IA» llama a `editor-ia`, que usa la llave de Claude guardada como secreto `ANTHROPIC_API_KEY` (créditos mensuales de la API del plan Max). La llave nunca llega a la página. Tope en `equipo_ajustes`, clave `ia`: gasto estimado del mes (`topeMensualUSD`, US$20) y usos por persona en 24 horas (`topeDiarioPersona`, 40). Cada uso queda en `editor_ia_uso`. Si la llave no está, el botón no aparece.
 - Dentro del Cerebro se abre en un marco que se carga una vez y queda abierto al cambiar de sección; también se puede abrir aparte en `editor/`.
 
+## Librería y brief (`libreria/`, `brief/`)
+
+- Se abren dentro del Cerebro (Herramientas) o aparte, con la misma cuenta.
+- El contenido es privado: los datos (`libreria/datos.json`), la página del brief (`brief/pagina.html`) y todos los videos e imágenes viven en Cloudflare R2. En este repositorio solo está el código que los carga.
+- `js/privado.js` revisa la sesión y pide links temporales (6 h) a la función `academia-media`. Sin sesión, la página muestra un aviso y no carga nada.
+
 ## Probar en el computador
 
 ```bash

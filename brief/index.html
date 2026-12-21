@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brief de redes · Cerebro Repers</title><meta name="robots" content="noindex">
+</head><body data-donde="brief">
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/privado.js"></script>
+<script>
+// El contenido del brief es privado: vive en R2 y llega con la sesión del equipo.
+(async () => {
+  Privado.cargando('Cargando el brief…');
+  let html = await Privado.texto('brief/pagina.html');
+  const RE = /(src|poster)="((?:brief|libreria)\/[a-z0-9_\-\/.]+)"/g;
+  const F = await Privado.firmar([...new Set([...html.matchAll(RE)].map((m) => m[2]))]);
+  html = html.replace(RE, (m, a, r) => a + '="' + (F[r] || '') + '"');
+  document.open(); document.write(html); document.close();
+})().catch((e) => console.error(e));
+</script>
+</body></html>

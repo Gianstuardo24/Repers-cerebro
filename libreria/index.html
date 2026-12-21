@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Librería Repers · Cerebro Repers</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--az:#1E5FE0;--az2:#1749B8;--am:#FFC52E;--bg:light-dark(#F3F5FA,#0B0E16);--pa:light-dark(#FFFFFF,#141925);--ink:light-dark(#0E1630,#E9EDF6);--mut:light-dark(#56607A,#9AA4BC);--li:light-dark(#E2E6EF,#252C3B);--so:light-dark(#EAF0FD,#18233F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-donde="libreria">
+
+<style>
+.band{background:var(--az);color:#fff;padding:28px clamp(16px,4vw,40px) 30px}
+.bi{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center}
+.band h1{font-size:clamp(34px,5vw,52px);line-height:1.04;font-weight:700}
+.band p{margin:10px 0 0;font-size:17px;max-width:56ch;color:#E6EDFF}
+.nums{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+.nums div b{display:block;font:700 30px/1 "Space Grotesk",Inter,sans-serif}.nums div span{font-size:13px;color:#C9D7FF}
+.fmt{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.fmt span{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 11px}.fmt b{color:var(--am);font-weight:600}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:14px;text-align:left;color:#fff;width:100%}
+.hero:hover{background:rgba(255,255,255,.16)}
+.hero .ph{position:relative;width:128px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#0b1c4d}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .pl{position:absolute;inset:0;display:grid;place-items:center}.hero .pl i{width:46px;height:46px;border-radius:50%;background:var(--am);display:grid;place-items:center}
+.hero .pl svg{width:20px;height:20px;fill:#0E1630;margin-left:3px}
+.hero small{display:inline-block;font-weight:600;font-size:12px;color:#0E1630;background:var(--am);border-radius:6px;padding:2px 8px}
+.hero h2{font-size:24px;margin:8px 0 4px;line-height:1.1}.hero span{color:#DCE6FF;font-size:14px}
+@media(max-width:760px){.bi{grid-template-columns:1fr}.hero .ph{width:96px}}
+</style>
+<header class="band"><div class="bi">
+ <div>
+  <h1>Librería Repers</h1>
+  <p>Todo el material de Repers para Instagram, TikTok y YouTube: reels, avatares, piezas terminadas y bases sin texto. Las tomas grabadas están en el editor de reels. Toca una para verla en grande y descargarla en el idioma y formato que necesitas.</p>
+  <div class="nums" id="nums"></div>
+  <div class="fmt"><span><b>Reel</b> · 9:16 en alta calidad, para Instagram y TikTok</span><span><b>9:16</b> · calidad normal</span><span><b>Alto</b> · 9:19,5 para proyectos de CapCut en iPhone</span></div>
+ </div>
+ <button class="hero" id="hero"><span class="ph"><img id="heroImg" alt=""><span class="pl"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span></span><span><small>Empieza aquí</small><h2>Repers en 2 minutos</h2><span>El tour de la app con pantallas reales: qué es, cómo se juega y qué tiene.</span></span></button>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--li)}
+.bri{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 420px;padding:2px}
+.chips a{flex:none;text-decoration:none;color:var(--mut);border:1px solid var(--li);background:var(--pa);border-radius:999px;padding:6px 12px;font-size:13.5px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.chips a:hover{color:var(--ink);border-color:var(--az)}.chips a b{font-weight:600;color:var(--az)}
+.seg{display:inline-flex;background:var(--pa);border:1px solid var(--li);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;min-height:34px;color:var(--mut);font-size:13.5px}
+.seg button.on{background:var(--az);color:#fff;font-weight:600}
+.bus{flex:0 1 230px;border:1px solid var(--li);background:var(--pa);border-radius:11px;padding:8px 12px;font-size:16px;min-height:40px}
+</style>
+<nav class="bar"><div class="bri">
+ <div class="chips" id="chips"></div>
+ <div class="seg" id="idi" role="group" aria-label="Idioma"><button data-l="" class="on">Todo</button><button data-l="es">Español</button><button data-l="en">Inglés</button></div>
+ <input class="bus" id="bus" type="search" placeholder="Buscar pieza…" aria-label="Buscar pieza">
+</div></nav>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px clamp(16px,4vw,40px) 80px}
+.sec{padding-top:26px;scroll-margin-top:70px}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.sh h2{font-size:24px}.sh span{color:var(--mut);font-size:13.5px}
+.sd{color:var(--mut);margin:0 0 12px;max-width:80ch}
+.sub{font:600 13px Inter,sans-serif;color:var(--mut);margin:16px 0 8px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.cd{display:flex;flex-direction:column;gap:6px;text-align:left;border:0;background:none;padding:0;color:var(--ink)}
+.im{position:relative;display:block;width:100%;border-radius:14px;overflow:hidden;background:var(--so);border:1px solid var(--li)}
+.im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.im.ct img{object-fit:contain;padding:6px}
+.cd:hover .im img{transform:scale(1.04)}.cd:hover .im{border-color:var(--az)}
+.du{position:absolute;right:6px;bottom:6px;background:rgba(10,16,34,.78);color:#fff;font:600 11.5px Inter,sans-serif;border-radius:6px;padding:1px 6px;font-style:normal}
+.tg{position:absolute;left:6px;top:6px;font:600 11px Inter,sans-serif;border-radius:6px;padding:2px 7px;font-style:normal}
+.tg.borrador{background:var(--am);color:#0E1630}.tg.ya{background:#11905A;color:#fff}.tg.referencia{background:#0E1630;color:#fff}
+.cd b{font-size:14px;font-weight:600;line-height:1.3}.cd .mt{font-size:12.5px;color:var(--mut);margin-top:-3px}
+.au{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;background:var(--pa);border:1px solid var(--li);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.au b{font-size:14px;font-weight:600}.au audio{width:100%;height:36px}
+@media(max-width:600px){.au{grid-template-columns:1fr auto}.au audio{grid-column:1/-1;grid-row:2}}
+.pr{background:var(--pa);border:1px solid var(--li);border-radius:14px;padding:14px;margin-bottom:14px}
+.pr pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:340px;overflow:auto;margin:10px 0 0;background:var(--bg);border-radius:10px;padding:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--li);background:var(--pa);color:var(--ink);border-radius:11px;padding:9px 14px;min-height:44px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--az)}.btn.p{background:var(--az);border-color:var(--az);color:#fff}.btn.p:hover{background:var(--az2)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vac{color:var(--mut);padding:30px 0}
+</style>
+<main id="lib"><p class="vac">Cargando la librería…</p></main>
+
+<style>
+html.enCerebro{height:100%;overflow:hidden}html.enCerebro body{height:100%;overflow:auto;overscroll-behavior:contain}
+.ov{position:fixed;inset:0;background:rgba(6,10,22,.6);z-index:20}
+.det{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--pa);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dm{background:#0A1022;display:grid;place-items:center;min-height:360px;padding:14px;position:relative}
+.dm video,.dm img{max-width:100%;max-height:78vh;border-radius:10px;display:block}
+.dm audio{width:90%}
+.dslides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding-bottom:6px}
+.dslides>div{flex:0 0 78%;scroll-snap-align:center;display:grid;gap:6px;justify-items:center}
+.dslides img,.dslides video{width:100%;border-radius:10px}
+.dslides button{font-size:12.5px;min-height:36px;padding:6px 10px}
+.di{padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.di h2{font-size:26px;line-height:1.1;padding-right:40px}.di p{margin:0;color:var(--mut)}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--li);background:var(--pa);font-size:20px;line-height:1;z-index:2}
+.av{border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.av.borrador{background:color-mix(in srgb,var(--am) 25%,var(--pa));color:var(--ink)}.av.referencia{background:var(--so)}
+.pk{display:grid;gap:6px}.pk span{font-size:12.5px;color:var(--mut);font-weight:500}
+.pk .seg{flex-wrap:wrap;width:fit-content}
+.inf{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.acc{display:flex;gap:8px;flex-wrap:wrap}
+.nav2{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.est{font-size:13px;color:var(--az);min-height:20px;font-weight:500}
+.cap{background:var(--bg);border-radius:12px;padding:12px;font-size:13.5px;white-space:pre-wrap;max-height:220px;overflow:auto}
+@media(max-width:760px){.det{grid-template-columns:1fr;top:auto;bottom:0;transform:translateX(-50%);width:100vw;max-height:94vh;border-radius:20px 20px 0 0}.dm{min-height:0}.dm video,.dm img{max-height:52vh}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--pa);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov" hidden></div>
+<section class="det" id="det" role="dialog" aria-modal="true" aria-labelledby="dT" hidden>
+ <button class="x" id="dX" aria-label="Cerrar">×</button>
+ <div class="dm" id="dM"></div>
+ <div class="di">
+  <h2 id="dT"></h2>
+  <p id="dD"></p>
+  <div id="dAv"></div>
+  <div id="dPk"></div>
+  <div class="inf" id="dInf"></div>
+  <div class="acc" id="dAcc"></div>
+  <div class="est" id="dEst" aria-live="polite"></div>
+  <div id="dCap"></div>
+  <div class="nav2"><button class="btn" id="dPrev">← Anterior</button><button class="btn" id="dNext">Siguiente →</button></div>
+ </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+
+<script type="text/plain" id="app">
+{
+const $=s=>document.querySelector(s);
+// Dentro del Cerebro la página se desplaza por dentro, así la ficha de un video queda a la vista. Abierta aparte queda igual.
+(async()=>{try{const em=await self.claude?.use?.('embed');const marcar=v=>{if(v&&typeof v==='object'&&v.en==='cerebro')document.documentElement.classList.add('enCerebro')};marcar(em?.input?.());em?.onInput?.(marcar)}catch{}})();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L0=window.__LIB,P=L0.piezas;
+const SEC=L0.secciones;
+const SUB=L0.sub;
+const RAT={tomas:'9/16',bases:'9/16',avatares:'9/16',reels:'9/16',grabados:'9/16',entradas:'9/16',salidas:'9/16',historias:'9/16',posts:'4/5',destacadas:'1/1',carruseles:'4/5',prompts:'1/1',tour:'9/16'};
+const FL={reel:'Reel · alta calidad','9x16':'9:16',alto:'Alto · CapCut',imagen:'Imagen fija',tiktok:'Original TikTok',azul:'Azul',amarillo:'Amarillo'};
+const LL={es:'Español',en:'Inglés'};
+const mb=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const tt=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ext=v=>v.n.split('.').pop().toUpperCase();
+let lang='',q='',abierto=null,vsel=null,DL=null,ocupado=false;
+// carrusel: las láminas se agrupan en una sola pieza
+const C1=P.filter(p=>p.sec==='carruseles'&&p.kind!=='texto'),C1T=P.find(p=>p.sec==='carruseles'&&p.kind==='texto');
+const CAR={id:'car1',sec:'carruseles',sub:'',t:'C01 · ¿Cómo se juega Repers?',d:'Portada, 2 videos cortos y 2 imágenes. Instagram 4:5.',est:'',th:C1[0]?.th||'',car:C1,txt:C1T?.txt||'',v:C1.flatMap(p=>p.v),kind:'carrusel'};
+const LISTA=[...P.filter(p=>p.sec!=='carruseles'),CAR];
+const tour=P.find(p=>p.sec==='tour');
+const langs=p=>[...new Set(p.v.map(v=>v.l).filter(Boolean))];
+const visible=p=>{if(p.sec==='tour')return false;if(lang&&p.v.length&&langs(p).length&&!langs(p).includes(lang))return false;if(q&&!(p.t+' '+p.d+' '+(p.cat||'')+' '+(p.orig||'')+' '+(SUB[p.sub]||'')+' '+p.v.map(v=>v.n).join(' ')).toLowerCase().includes(q))return false;return true};
+
+function nums(){const vids=P.flatMap(p=>p.v).length;$('#nums').innerHTML=[[LISTA.length,'piezas'],[vids,'archivos para descargar'],['ES · EN','casi todo en dos idiomas']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}
+function card(p){const r=RAT[p.sec]||'9/16',ct=p.sec==='base'&&['telefonos','icono'].includes(p.sub)||p.sec==='prompts';const v0=p.v[0];
+ const l=langs(p).map(x=>x.toUpperCase()).join(' · ');const d=v0&&v0.dur&&p.kind!=='carrusel'?`<i class="du">${tt(v0.dur)}</i>`:'';
+ const tg=p.est?`<i class="tg ${p.est}">${p.est==='borrador'?'Borrador':'Referencia'}</i>`:p.ya?'<i class="tg ya">Ya usada</i>':'';
+ return `<button class="cd" data-id="${p.id}"><span class="im${ct?' ct':''}" style="aspect-ratio:${p.sub==='capturas'||p.sub==='clips'?'9/16':r}">${p.th?`<img src="${esc(p.th)}" alt="" loading="lazy">`:''}${d}${tg}</span><b>${esc(p.t)}</b><span class="mt">${[p.cat,l,p.v.length>1?p.v.length+(p.sec==='tomas'?' partes':' archivos'):''].filter(Boolean).join(' · ')||ext(v0)}</span></button>`}
+function audio(p){const v=p.v[0];return `<div class="au"><b>${esc(p.t)}</b><audio controls preload="none" src="${esc(v.u)}"></audio><button class="btn" data-bajar="${p.id}">Descargar</button></div>`}
+function pintar(){
+ const chips=[],html=[];
+ for(const [k,n,d] of SEC){
+  const ps=LISTA.filter(p=>p.sec===k&&visible(p)&&p.kind!=='texto');const txt=k==='prompts'?P.find(p=>p.sec==='prompts'&&p.kind==='texto'):null;
+  if(!ps.length&&!(txt&&!q))continue;
+  chips.push(`<a href="#${k}">${esc(n)} <b>${ps.length}</b></a>`);
+  let body='';
+  if(k==='tomas'){for(const s of (L0.subOrden||[])){const sp=ps.filter(p=>p.sub===s);if(!sp.length)continue;body+=`<div class="sub">${SUB[s]} · ${sp.length}</div><div class="gr">${sp.map(card).join('')}</div>`}}
+  else if(k==='base'){for(const s of ['clips','capturas','telefonos','musica','icono']){const sp=ps.filter(p=>p.sub===s);if(!sp.length)continue;body+=`<div class="sub">${SUB[s]}</div>`+(s==='musica'?sp.map(audio).join(''):`<div class="gr">${sp.map(card).join('')}</div>`)}}
+  else if(k==='historias'){const a=ps.filter(p=>p.sub!=='tour'),b=ps.filter(p=>p.sub==='tour');if(a.length)body+=`<div class="gr">${a.map(card).join('')}</div>`;if(b.length)body+=`<div class="sub">${SUB.tour}</div><div class="gr">${b.map(card).join('')}</div>`}
+  else{if(txt&&!q)body+=`<div class="pr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1">${esc(txt.t)}</b><button class="btn" data-copiar="${txt.id}">Copiar los prompts</button></div><p class="sd" style="margin:6px 0 0">${esc(txt.d)}</p><pre>${esc(txt.txt)}</pre></div>`;body+=`<div class="gr">${ps.map(card).join('')}</div>`}
+  html.push(`<section class="sec" id="${k}"><div class="sh"><h2>${esc(n)}</h2><span>${ps.length} ${ps.length===1?'pieza':'piezas'}</span></div><p class="sd">${esc(d)}</p>${body}</section>`)}
+ $('#chips').innerHTML=chips.join('');
+ $('#lib').innerHTML=html.join('')||'<p class="vac">No hay piezas con ese filtro.</p>'}
+
+// detalle
+const porId=id=>LISTA.find(p=>p.id===id)||P.find(p=>p.id===id);
+function elegir(p){const ls=langs(p);const l=lang&&ls.includes(lang)?lang:ls.includes('es')?'es':ls[0]||'';return p.v.find(v=>v.l===l)||p.v[0]}
+function abrir(id,vk){const p=porId(id);if(!p)return;abierto=p;vsel=vk||elegir(p);$('#ov').hidden=false;$('#det').hidden=false;document.body.style.overflow='hidden';det();$('#dX').focus()}
+function cerrar(){const m=$('#dM');m.querySelectorAll('video,audio').forEach(x=>x.pause());m.innerHTML='';$('#ov').hidden=true;$('#det').hidden=true;document.body.style.overflow='';const c=abierto&&document.querySelector(`[data-id="${abierto.id}"]`);abierto=null;c&&c.focus()}
+function det(){const p=abierto,v=vsel;
+ $('#dT').textContent=p.t;$('#dD').textContent=p.d||'';$('#dD').hidden=!p.d;
+ $('#dAv').innerHTML=(p.sec==='tomas'?`<div class="av referencia">${p.cat?`<b>${esc(p.cat)}</b> · `:''}${esc(SUB[p.sub]||'')}${p.orig?' · original: '+esc(p.orig):''}${p.ya?`<br><b>Ya usada</b> en el reel publicado «Video ${p.ya}».`:''}<br>Copia liviana sin sonido. Si necesitas el sonido original, pídesela a ${esc(L0.admin||'quien administra el Cerebro')}.</div>`:'')+(p.est==='borrador'?'<div class="av borrador"><b>Borrador.</b> Se va a rehacer con el estilo nuevo: no lo publiques.</div>':p.est==='referencia'?'<div class="av referencia"><b>Solo referencia de estilo.</b> Sirve para inspirarse, no para publicar.</div>':'');
+ if(p.kind==='carrusel'){const l=v.l;const sl=p.car.map(c=>c.v.find(x=>x.l===l)||c.v[0]);
+  $('#dM').innerHTML=`<div class="dslides">${sl.map((x,i)=>`<div>${x.k==='video'?`<video src="${esc(x.u)}" controls playsinline loop muted preload="metadata" poster="${esc(p.car[i].th)}"></video>`:`<img src="${esc(x.u)}" alt="${esc(p.car[i].t)}">`}<button class="btn" data-uno="${i}">Bajar ${i+1}</button></div>`).join('')}</div>`;
+  $('#dPk').innerHTML=pick('Idioma',['es','en'].map(x=>[x,LL[x]]),l,'l');
+  $('#dInf').textContent=`5 elementos · ${mb(sl.reduce((a,x)=>a+x.s,0))} en total`;
+  $('#dAcc').innerHTML=`<button class="btn p" id="dTodo">${ic('dl')}Descargar los 5</button><button class="btn" id="dCopTx">Copiar el texto</button>`;
+  const parte=(p.txt.split(l==='es'?'— ESPAÑOL —':'— ENGLISH —')[1]||'').split('— ENGLISH —')[0].trim();
+  $('#dCap').innerHTML=`<div class="cap">${esc(parte)}</div>`;$('#dCap').dataset.tx=parte;nav();return}
+ $('#dCap').innerHTML='';
+ const m=$('#dM');m.querySelectorAll('video,audio').forEach(x=>x.pause());
+ m.innerHTML=v.k==='video'?`<video src="${esc(v.u)}" controls playsinline preload="metadata"${p.th?` poster="${esc(p.th)}"`:''}></video>`:v.k==='audio'?`<audio src="${esc(v.u)}" controls></audio>`:`<img src="${esc(v.u)}" alt="${esc(p.t)}">`;
+ const ls=langs(p),fs=[...new Set(p.v.filter(x=>x.l===v.l).map(x=>x.f))].filter(Boolean);
+ const lab=x=>{const w=p.v.find(y=>y.f===x&&y.l===v.l);return /^parte/.test(x)&&w?`Parte ${x.slice(5)} · ${tt(w.ini)}–${tt(w.fin)}`:FL[x]||x};
+ $('#dPk').innerHTML=(ls.length>1?pick('Idioma',ls.map(x=>[x,LL[x]]),v.l,'l'):'')+(fs.length>1?pick(p.sec==='destacadas'?'Color':/^parte/.test(fs[0])?'Parte del video':'Formato',fs.map(x=>[x,lab(x)]),v.f,'f'):'');
+ $('#dInf').textContent=[ext(v),v.wh?v.wh.join(' × '):'',v.dur?tt(v.dur):'',mb(v.s)].filter(Boolean).join(' · ');
+ $('#dAcc').innerHTML=`<button class="btn p" id="dBajar">${ic('dl')}Descargar</button>`;
+ $('#dEst').textContent='';nav()}
+const ic=k=>k==='dl'?'<svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>':'';
+function pick(t,ops,cur,k){return `<div class="pk"><span>${t}</span><div class="seg">${ops.map(([x,n])=>`<button data-${k}="${x}" class="${x===cur?'on':''}">${esc(n)}</button>`).join('')}</div></div>`}
+function hermanos(){return [...document.querySelectorAll('#lib .cd')].map(b=>b.dataset.id)}
+function nav(){const h=hermanos(),i=h.indexOf(abierto.id);$('#dPrev').disabled=i<=0;$('#dNext').disabled=i<0||i>=h.length-1}
+function mover(d){const h=hermanos(),i=h.indexOf(abierto.id);const n=h[i+d];if(n){abierto=porId(n);vsel=elegir(abierto);det()}}
+
+// descargas
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const tipo=v=>({mp4:'video/mp4',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg'})[v.n.split('.').pop()]||'application/octet-stream';
+async function bajar(v,est){if(ocupado)return false;if(!DL){toast('Las descargas no están disponibles aquí.');return false}
+ ocupado=true;const pon=t=>{if(est)est.textContent=t};
+ try{pon('Preparando '+v.n+'…');const r=await fetch(v.u);if(!r.ok)throw new Error('http '+r.status);
+  const tot=+r.headers.get('content-length')||v.s;let blob;
+  if(r.body&&r.body.getReader){const rd=r.body.getReader(),ps=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ps.push(value);n+=value.length;pon(`Preparando ${v.n} · ${Math.min(99,Math.round(n/tot*100))} %`)}blob=new Blob(ps,{type:tipo(v)})}else blob=await r.blob();
+  pon('Guardando…');await DL.save({filename:v.n,data:blob});pon('Listo: '+v.n);toast('Descargado: '+v.n);return true}
+ catch(e){pon('');toast(/abort|cancel|declin/i.test(String(e?.code||e?.name||e))?'Descarga cancelada.':'No se pudo descargar. Intenta de nuevo.');return false}
+ finally{ocupado=false}}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch{toast('No se pudo copiar: selecciona el texto y cópialo a mano.')}}
+
+// eventos
+document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.id){abrir(t.dataset.id);return}
+ if(t.id==='hero'){abrir(tour.id);return}
+ if(t.dataset.bajar){const p=porId(t.dataset.bajar);bajar(p.v[0]);return}
+ if(t.dataset.copiar){const p=porId(t.dataset.copiar);copiar(p.txt);return}
+ if(t.closest('#idi')&&t.dataset.l!==undefined){lang=t.dataset.l;document.querySelectorAll('#idi button').forEach(b=>b.classList.toggle('on',b===t));pintar();snap();return}
+ if(!abierto)return;
+ if(t.id==='dX'){cerrar();return}
+ if(t.id==='dPrev'){mover(-1);return}if(t.id==='dNext'){mover(1);return}
+ if(t.dataset.l!==undefined&&t.closest('#dPk')){const p=abierto;vsel=p.v.find(x=>x.l===t.dataset.l&&x.f===vsel.f)||p.v.find(x=>x.l===t.dataset.l)||vsel;det();return}
+ if(t.dataset.f!==undefined&&t.closest('#dPk')){vsel=abierto.v.find(x=>x.l===vsel.l&&x.f===t.dataset.f)||vsel;det();return}
+ if(t.id==='dBajar'){bajar(vsel,$('#dEst'));return}
+ if(t.dataset.uno!==undefined){const c=abierto.car[+t.dataset.uno];bajar(c.v.find(x=>x.l===vsel.l)||c.v[0],$('#dEst'));return}
+ if(t.id==='dTodo'){for(const c of abierto.car){const ok=await bajar(c.v.find(x=>x.l===vsel.l)||c.v[0],$('#dEst'));if(!ok)break}return}
+ if(t.id==='dCopTx'){copiar($('#dCap').dataset.tx||'');return}});
+$('#ov').addEventListener('click',cerrar);
+addEventListener('keydown',e=>{if(!abierto)return;if(e.key==='Escape')cerrar();else if(e.key==='ArrowRight'&&!e.target.closest('input'))mover(1);else if(e.key==='ArrowLeft'&&!e.target.closest('input'))mover(-1)});
+$('#bus').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();pintar();snap()});
+addEventListener('claude:export',e=>e.detail.setRows('#lib',LISTA.filter(p=>p.sec!=='tour').map(p=>({'Sección':(SEC.find(s=>s[0]===p.sec)||[])[1]||p.sec,'Pieza':p.t,'Idiomas':langs(p).map(x=>LL[x]).join(', '),'Archivos':p.v.map(v=>v.n).join(', ')}))));
+
+// estado al recargar
+const hot=self.claude?.hot;function snap(){hot?.snapshot?.(()=>({lang,q}))}
+function arrancar(d){if(d&&typeof d==='object'){if(d.lang!==undefined)lang=d.lang;if(d.q){q=d.q;$('#bus').value=d.q}document.querySelectorAll('#idi button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang))}pintar()}
+if(tour){$('#heroImg').src=tour.th}
+nums();if(hot?.ready)hot.ready(arrancar);else arrancar(hot?.data);
+(async()=>{try{DL=await self.claude?.use?.('downloads')}catch{DL=null}})();
+}
+</script>
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/privado.js"></script>
+<script>
+(async () => {
+  if (Privado.enCerebro) document.documentElement.classList.add('enCerebro');
+  Privado.cargando('Cargando la librería…');
+  const D = await Privado.json('libreria/datos.json');
+  const rutas = [];
+  for (const p of D.piezas) { if (p.th) rutas.push(p.th); for (const v of p.v || []) if (v.u) rutas.push(v.u); }
+  const F = await Privado.firmar(rutas);
+  for (const p of D.piezas) { if (p.th) p.th = F[p.th] || ''; for (const v of p.v || []) if (v.u) v.u = F[v.u] || ''; }
+  window.__LIB = D;
+  self.claude = { use: async (n) => (n === 'downloads' ? { save: Privado.guardar } : null) };
+  const s = document.createElement('script');
+  s.textContent = document.getElementById('app').textContent;
+  document.body.appendChild(s);
+  Privado.listoCarga();
+})().catch((e) => console.error(e));
+</script>
+</body></html>

@@ -46,6 +46,10 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--sh);font-weight:600}
 .vc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint)}
 .main{padding:22px clamp(14px,2.4vw,28px) 90px;max-width:1240px;width:100%}
+.viva{display:flex;flex-direction:column}.viva iframe{display:block;width:100%;border:0;background:var(--bg)}
+.vbar{display:flex;align-items:center;gap:10px;padding:6px clamp(14px,2.4vw,28px);border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.vbar b{color:var(--ink);font-weight:600;white-space:nowrap}.vbar a{margin-left:auto;color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+@media(max-width:600px){.vbar span{display:none}}
 .bnav{display:none}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.rail{display:none}.find kbd,.top .tx{display:none}
  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line)}
@@ -64,6 +68,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
   </header>
   <div id="avisos"></div>
   <main class="main" id="vista"><p style="color:var(--faint)">Cargando el Cerebro…</p></main>
+  <div class="viva" id="vivas" hidden></div>
  </div>
 </div>
 <nav class="bnav" id="bnav"></nav>
@@ -349,7 +354,19 @@ async function copiarFaltan(){const F2=COT.filter(x=>x.estado==='Falta precio');
  catch{const a=$('#cAviso');if(a){a.innerHTML=`<div class="aviso copia" style="margin:0 0 12px;display:block">Cópialo desde aquí:<textarea readonly>${esc(t)}</textarea></div>`;a.querySelector('textarea').select()}}}
 
 function pintar(){const q=quien();if(!q){nav();return}if(pg==='acc'&&!dueno)pg='hoy';
- $('#vista').innerHTML=(V[pg]||V.hoy)();nav()}
+ const kv=pg.startsWith('h-')?pg.slice(2):'',viva=!!VIVAS[kv];$('#vista').hidden=viva;$('#vivas').hidden=!viva;
+ if(viva)pintarViva(kv);else $('#vista').innerHTML=(V[pg]||V.hoy)();nav()}
+// ── herramientas vivas (se cargan una vez y quedan abiertas) ──
+const VIVAS={editor:{src:'editor/',t:'Editor de reels'}};
+function pintarViva(k){const box=$('#vivas');let w=box.querySelector(`[data-k="${k}"]`);
+ if(!w){w=document.createElement('div');w.dataset.k=k;w.className='viva';
+  w.innerHTML=`<div class="vbar"><b>${esc(VIVAS[k].t)}</b><span>Lo que guardes aquí lo ve el equipo</span><a href="${esc(VIVAS[k].src)}" target="_blank" rel="noopener">Abrir aparte ${ic('ext')}</a></div>`;
+  const f=document.createElement('iframe');f.src=VIVAS[k].src;f.title=VIVAS[k].t;f.allow='web-share; clipboard-write; fullscreen';w.appendChild(f);box.appendChild(w)}
+ box.querySelectorAll(':scope>[data-k]').forEach(x=>x.hidden=x!==w);requestAnimationFrame(ajustarViva)}
+function ajustarViva(){const box=$('#vivas');if(box.hidden)return;const f=box.querySelector(':scope>[data-k]:not([hidden]) iframe');if(!f)return;
+ const bn=$('#bnav'),abajo=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;f.style.height=Math.max(360,innerHeight-f.getBoundingClientRect().top-abajo)+'px'}
+addEventListener('resize',ajustarViva);
+V['h-editor']=()=>'';
 // ── avisos ──
 function avisos(){const a=[];if(soloLectura)a.push(['w','Puedes ver todo, pero no guardar cambios. Avísale a '+esc(ADM())+'.']);
  if(perfil&&!cargado.t&&cargado.lento)a.push(['w','Todavía no se pueden traer las tareas. Si sigue así, recarga la página en un rato.']);

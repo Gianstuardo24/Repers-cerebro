@@ -1,6 +1,6 @@
 # Cerebro Repers
 
-El espacio de trabajo del equipo Repers: las tareas de cada uno, el calendario, el equipo, las herramientas y la lista para cotizar del evento.
+El espacio de trabajo del equipo Repers: las tareas de cada uno, el calendario, el equipo, las herramientas, la lista para cotizar del evento y el editor de reels.
 
 ## Cómo se entra
 
@@ -13,12 +13,25 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Esta web (HTML, CSS y JS, sin compilar) | GitHub Pages, desde este repo |
 | Cuentas | Supabase, proyecto «Cerebro Repers»: las mismas de la Academy (`academia_perfiles`) |
 | Tareas, fechas, ajustes del equipo y lista para cotizar | Supabase, tablas `equipo_*` (ver `supabase/migraciones/`) |
+| Editor de reels: catálogo de tomas, videos, miniaturas y música | Cloudflare R2, carpeta `editor/`, igual que los videos de la Academy (función `academia-media`) |
+| Editor de reels: reels y hooks guardados | Supabase, tabla `editor_docs` |
+| Editor de reels: IA | Supabase, función `editor-ia` (código en `supabase/funciones/`), con tope |
 
-- **Nada del equipo está escrito en el código**: nombres, cargos, herramientas y pasos de accesos salen de la base (`equipo_ajustes`) y solo se ven con sesión iniciada.
-- **Seguridad por filas**: solo los integrantes de la Academy ven y editan; borrar tareas, fechas o ítems es solo del administrador; los ajustes del equipo los cambia solo el administrador.
+- **Nada del equipo está escrito en el código**: nombres, cargos, herramientas, pasos de accesos y el catálogo de tomas salen de la base o de R2, y solo se ven con sesión iniciada.
+- **Seguridad por filas**: solo los integrantes de la Academy ven y editan; borrar tareas, fechas o ítems es solo del administrador; los ajustes del equipo los cambia solo el administrador. En el editor, cada reel o hook lo borra quien lo hizo o el administrador.
 - La clave pública (anon) de `js/config.js` puede ir en el código: sin sesión no se lee nada.
 - Los cambios se ven en vivo para todo el equipo (Supabase Realtime) y la página se actualiza al volver a ella.
-- El editor de reels, la librería de videos y el brief todavía se abren en Claude.
+- La librería de videos y el brief todavía se abren en Claude.
+
+## Editor de reels (`editor/`)
+
+Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que reemplaza lo que daba Claude:
+
+- **Videos privados**: cada video se pide con un link temporal (6 horas) a `academia-media`; la página los renueva sola.
+- **El video se arma en el navegador** de cada uno (WebCodecs, `lib/`); no pasa por ningún servidor.
+- **Descargar**: en el celular abre «Compartir» para guardarlo en Fotos; en el computador baja el MP4.
+- **IA**: el botón «Con IA» llama a `editor-ia`, que usa la llave de Claude guardada como secreto `ANTHROPIC_API_KEY` (créditos mensuales de la API del plan Max). La llave nunca llega a la página. Tope en `equipo_ajustes`, clave `ia`: gasto estimado del mes (`topeMensualUSD`, US$20) y usos por persona en 24 horas (`topeDiarioPersona`, 40). Cada uso queda en `editor_ia_uso`. Si la llave no está, el botón no aparece.
+- Dentro del Cerebro se abre en un marco que se carga una vez y queda abierto al cambiar de sección; también se puede abrir aparte en `editor/`.
 
 ## Probar en el computador
 
@@ -28,4 +41,4 @@ python3 -m http.server 8000
 
 Luego abre `http://localhost:8000`.
 
-`js/vendor/supabase.js` es supabase-js 2.45.4 (licencia MIT, ver `js/vendor/LICENSE-supabase-js.txt`), la misma versión que usa la Academy.
+`js/vendor/supabase.js` es supabase-js 2.45.4 (licencia MIT, ver `js/vendor/LICENSE-supabase-js.txt`), la misma versión que usa la Academy. Las librerías del editor (`editor/lib/`) son mediabunny (MPL 2.0), su codificador AAC basado en FFmpeg (LGPL 2.1 o posterior) y mp4box.js (BSD 3), con sus licencias en `editor/lib/licencias/`; los emojis son Twemoji (CC BY 4.0, `editor/emoji/licencia.txt`).

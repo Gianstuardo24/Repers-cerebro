@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de reels · Cerebro Repers</title>
+<meta name="description" content="Editor de reels del Cerebro Repers: las tomas del equipo por tanda, con el ejercicio marcado, se eligen, se recortan, se ordenan y el video vertical se arma y se descarga desde el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Lenguaje de la web del Cerebro (Inter + Space Grotesk, azul Repers) con la dinámica del editor del Mac: tablero, círculo numerado, manillas. */
+:root{color-scheme:light dark;--bg:light-dark(#F2F3F6,#0B0D12);--panel:light-dark(#fff,#13161D);--line:light-dark(#E3E6EB,#242936);--line2:light-dark(#EEF0F3,#1C2029);--ink:light-dark(#101626,#E7EAF0);--mut:light-dark(#5C6578,#9BA3B3);--faint:light-dark(#8B93A4,#6B7385);--acc:light-dark(#1E5FE0,#5C8DFF);--accs:light-dark(#E9F0FE,#18233D);--hov:light-dark(#F2F4F7,#1A1E27);--ok:light-dark(#11905A,#3DCB88);--warn:light-dark(#B87100,#F2B23C);--bad:light-dark(#D23A3A,#FF6B6B);--cw:88px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px clamp(14px,3vw,28px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top h1{font-size:21px}.top p{margin:0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--hov);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;color:var(--mut);font-weight:500}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.aviso{margin:12px clamp(14px,3vw,28px) 0;padding:11px 14px;border-radius:12px;background:light-dark(#FFF6E5,#2A2210);color:var(--warn);font-size:14px;display:none}
+.aviso.on{display:block}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--hov)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:default}
+.vacio{color:var(--mut);font-size:14px;padding:10px 0}
+
+/* ---------- tablero ---------- */
+.herr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px clamp(14px,3vw,28px) 4px}
+.seg{display:flex;gap:4px;background:var(--hov);padding:4px;border-radius:11px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;min-height:36px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.herr .ayuda{color:var(--mut);font-size:13px}
+.herr .ayuda b{color:var(--ink);font-weight:600}
+.herr .tam{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--mut);font-size:13px}
+.herr .tam input{width:120px;accent-color:var(--acc)}
+.linkb{border:0;background:none;color:var(--acc);font-weight:600;font-size:13px;padding:6px}
+.tablero{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;padding:10px clamp(14px,3vw,28px) 120px}
+.pila{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.bl{position:relative;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px 8px 6px;gap:8px}
+.bl.arr{opacity:.35}
+.bl.d-izq{box-shadow:-5px 0 0 var(--acc)}.bl.d-der{box-shadow:5px 0 0 var(--acc)}.bl.d-arr{box-shadow:0 -5px 0 var(--acc)}.bl.d-aba{box-shadow:0 5px 0 var(--acc)}
+.banda{width:30px;flex:none;border-radius:9px;background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:grab;touch-action:none;user-select:none}
+.banda:active{cursor:grabbing}
+.banda .nom{writing-mode:vertical-rl;transform:rotate(180deg);font:700 13px "Space Grotesk",Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-height:0;letter-spacing:.01em}
+.banda .nom small{display:block;font:600 10px Inter,sans-serif;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+.banda .bt{border:0;background:rgba(255,255,255,.18);color:#fff;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;padding:0}
+.banda .bt:hover{background:rgba(255,255,255,.34)}
+.banda .bt svg.i{width:15px;height:15px;stroke-width:2.2}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,6),var(--cw));gap:12px 8px;align-content:start}
+.rz{position:absolute;top:10px;bottom:10px;right:-7px;width:14px;cursor:ew-resize;touch-action:none;border-radius:7px}
+.bl:hover .rz{background:linear-gradient(90deg,transparent 5px,var(--acc) 5px 8px,transparent 8px);opacity:.55}
+.cd{position:relative;width:var(--cw)}
+.cd .im{position:relative;border-radius:9px;transition:transform .14s,box-shadow .14s;transform-origin:center top;z-index:1}
+.cd .im img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:9px;background:var(--hov);border:2px solid transparent;cursor:zoom-in}
+@media(hover:hover){.cd .im:hover{transform:scale(1.7);box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:6}}
+.cd.sel .im img{border-color:var(--acc)}
+.cir{position:absolute;top:5px;left:5px;z-index:7;min-width:26px;height:26px;padding:0 6px;border-radius:99px;border:2px solid #fff;background:rgba(0,0,0,.38);color:#fff;font:700 12.5px Inter;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cir::before{content:"";position:absolute;inset:-8px}
+.cd.sel .cir{background:var(--acc);border-color:var(--acc)}
+.cd .nm{font-size:11.5px;font-weight:600;line-height:1.25;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd .du{font-size:11px;color:var(--mut);line-height:1.2}
+.cd .ej{position:absolute;left:4px;bottom:4px;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(14,22,48,.82);color:#fff;font:700 9px Inter,sans-serif;font-style:normal;letter-spacing:-.1px;padding:2px 5px;border-radius:6px;pointer-events:none}
+.cd .rol{position:absolute;right:4px;top:4px;background:#fff;color:#0E1630;font:800 8.5px Inter,sans-serif;font-style:normal;letter-spacing:.3px;text-transform:uppercase;padding:2px 5px;border-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.28);pointer-events:none}
+.cd .nm .cod{color:var(--acc);font-weight:800}
+.cd .tg{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--t);margin-right:4px;vertical-align:0}
+
+/* ---------- barra de la selección ---------- */
+.barraSel{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);display:flex;align-items:center;gap:12px;padding:9px clamp(12px,3vw,28px)}
+.tira{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px 0;scrollbar-width:thin}
+.tira .mt{flex:none;position:relative;width:40px;aspect-ratio:9/16;border-radius:6px;background:var(--hov) center/cover;touch-action:none;cursor:grab;border:0;padding:0}
+.tira .mt b{position:absolute;left:2px;top:2px;background:var(--acc);color:#fff;font:700 10px Inter;border-radius:5px;padding:0 4px}
+.tira .mt.arr{opacity:.3}
+.barraSel .cuenta{font-size:14px;color:var(--mut);white-space:nowrap}.barraSel .cuenta b{color:var(--ink)}
+@media(max-width:640px){.barraSel{flex-wrap:wrap;gap:8px;padding:8px 12px}.tira{order:-1;flex-basis:100%}.barraSel .cuenta{flex:1}.barraSel .btn{padding:7px 11px;min-height:38px}}
+
+/* ---------- recortar y armar ---------- */
+.armarW{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:16px clamp(14px,3vw,28px) 40px;max-width:1600px;margin:0 auto;align-items:start}
+@media(max-width:1060px){.armarW{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel+.panel{margin-top:14px}
+.cab2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cab2 h2{font-size:20px}.cab2 .tot{color:var(--mut);font-size:14px}
+.cab2 .der{margin-left:auto;display:flex;gap:8px}
+.selg{display:flex;flex-wrap:wrap;gap:12px}
+.sc{width:192px;border:1px solid var(--line);border-radius:13px;padding:8px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.sc.arr{opacity:.35;outline:2px dashed var(--acc)}
+.sh{display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none;user-select:none}
+.sh .nn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px Inter;display:grid;place-items:center}
+.sh b{font-size:13px;line-height:1.25;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sm{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:2px;margin-top:-2px}
+.sm span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm .ib{width:28px;height:28px}
+.sv{position:relative;width:100%;aspect-ratio:9/16;border-radius:9px;overflow:hidden;background:#000}
+.sv video,.sv img{width:100%;height:100%;object-fit:cover;display:block}
+.sv .play{position:absolute;inset:0;border:0;background:transparent;display:grid;place-items:center;color:#fff}
+.sv .play span{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.sv.on .play span{opacity:0}
+.rango{position:relative;height:30px}
+.rango .pista{position:absolute;top:12px;left:0;right:0;height:6px;background:var(--line);border-radius:3px}
+.rango .tramo{position:absolute;top:12px;height:6px;background:var(--acc);border-radius:3px}
+.rango input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:30px}
+.rango input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:28px;border-radius:5px;background:var(--acc);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:ew-resize}
+.rango input::-moz-range-thumb{pointer-events:auto;width:14px;height:26px;border-radius:5px;background:var(--acc);border:2px solid #fff;cursor:ew-resize}
+.rango input::-moz-range-track{background:none}
+.lt{font-size:12px;color:var(--mut);text-align:center}.lt b{color:var(--ink)}
+.sb{display:flex;gap:2px;justify-content:space-between}
+.ib{border:0;background:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut);padding:0}
+.ib:hover{background:var(--hov);color:var(--ink)}
+.ib svg.i{width:17px;height:17px}
+.ib.txt{width:auto;padding:0 6px;font:600 11.5px Inter}
+
+.lado{position:sticky;top:78px}
+@media(max-width:1060px){.lado{position:static}}
+.tel{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:start}
+.pv{position:relative;width:170px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000 center/cover no-repeat;container-type:inline-size}
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv .tj{position:absolute;left:0;right:0;margin:0 auto;width:max-content;background:rgba(0,0,0,.92);color:#fff;font:700 calc(62cqw/10.8)/1.25 Poppins,"Space Grotesk",sans-serif;text-transform:uppercase;text-align:center;padding:calc(20cqw/10.8);max-width:calc(900cqw/10.8);z-index:2}
+.pv .tj img{height:1.05em;vertical-align:-.15em;margin-left:.2em}
+.dur{font-size:13px;color:var(--mut)}
+.dur .num{font:600 28px "Space Grotesk",Inter;color:var(--ink);display:block;line-height:1.1}
+.barra{height:8px;background:var(--line2);border-radius:99px;margin:8px 0 4px;position:relative;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:99px}
+.barra s{position:absolute;top:0;bottom:0;left:50%;width:25%;background:light-dark(rgba(17,144,90,.2),rgba(61,203,136,.25))}
+.campo{margin-top:12px}
+.campo label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
+.campo .in{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+.campo input,.campo select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel);font-size:16px;min-height:44px}
+.idi{display:flex;gap:4px;background:var(--hov);padding:4px;border-radius:10px;width:max-content}
+.idi button{border:0;background:none;padding:5px 13px;border-radius:7px;min-height:34px;color:var(--mut);font-weight:600}
+.idi button.on{background:var(--panel);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;min-height:40px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.armar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.prog{margin-top:12px;display:none}.prog.on{display:block}
+.prog .barra i{transition:width .2s}
+.res{display:grid;gap:12px;margin-top:12px}
+.rv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px}
+.rv video{width:110px;aspect-ratio:9/16;border-radius:8px;background:#000}
+.rv h3{font-size:16px}.rv p{margin:2px 0 8px;font-size:13px;color:var(--mut)}
+.rv .acc{display:flex;gap:6px;flex-wrap:wrap}.rv .btn{min-height:38px;padding:6px 12px}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.nota{font-size:12.5px;color:var(--faint);margin-top:8px}
+
+/* ---------- vista grande ---------- */
+html.enCerebro{height:100%;overflow:hidden}html.enCerebro body{height:100%;overflow:auto;overscroll-behavior:contain}
+.det{position:fixed;inset:0;z-index:40;background:rgba(5,8,15,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.det .caja{background:var(--panel);border-radius:18px;display:flex;gap:18px;padding:16px;max-height:94vh;max-width:760px;width:100%}
+.det .vg{height:min(78vh,700px);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;flex:none}
+.det .vg video,.det .vg img{width:100%;height:100%;object-fit:contain;display:block}
+.det .info{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.det h3{font-size:20px}.det .mt2{color:var(--mut);font-size:14px}.det p{margin:0;font-size:14px}
+.det .cerrar{align-self:flex-end}
+@media(max-width:640px){.det .caja{flex-direction:column;overflow:auto}.det .vg{height:56vh;align-self:center}}
+
+/* ---------- videos hechos ---------- */
+.hechos{padding:18px clamp(14px,3vw,28px) 40px;max-width:1100px;margin:0 auto}
+.hechos h2{font-size:22px;margin-bottom:4px}.hechos>p{color:var(--mut);margin:0 0 14px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
+.hc .mi{width:64px;aspect-ratio:9/16;border-radius:8px;background:var(--hov) center/cover}
+.hc h3{font-size:15px;line-height:1.3}.hc p{margin:3px 0 8px;font-size:12.5px;color:var(--mut)}
+.hc .acc{display:flex;gap:6px;flex-wrap:wrap}.hc .btn{min-height:36px;padding:5px 11px;font-size:14px}
+
+/* ---------- v3: estructura del editor del Mac ---------- */
+.dos3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.dos3+.panel{margin-top:14px}
+.dos3 .panel+.panel{margin-top:0}
+@media (max-width:900px){.dos3{grid-template-columns:minmax(0,1fr)}}
+.sub{font:400 12.5px Inter,sans-serif;color:var(--mut);letter-spacing:0}
+.panel h3+.campo{margin-top:10px}
+.campo .in .btn{justify-content:center;min-height:44px}
+table.plan{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.plan th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:6px 6px;border-bottom:1px solid var(--line)}
+table.plan td{padding:5px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.plan td:first-child{width:34px;color:var(--mut)}
+table.plan td small{display:block;font-size:10.5px;color:var(--faint);line-height:1.15}
+table.plan input,table.plan select{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel);font-size:14px;min-height:36px}
+table.plan input[type=number]{width:78px}
+table.plan select{width:76px}
+table.plan .cod{color:var(--acc);font-weight:800}
+table.plan .cre{color:var(--mut);font-size:11.5px}
+.cambio{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.cambio textarea{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);font-size:14px;resize:vertical;min-height:44px}
+.tapado{position:absolute;left:0;right:0;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);pointer-events:none;z-index:1}
+.tapado.abajo{bottom:0;border-top:1.5px dashed rgba(255,255,255,.85)}
+.tapado.arriba{top:0;border-bottom:1.5px dashed rgba(255,255,255,.85)}
+.pv .tj{z-index:2}
+.sv .asa{position:absolute;right:5px;z-index:3;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--acc);color:#fff;font:700 14px/1 Inter,sans-serif;display:grid;place-items:center;cursor:ns-resize;touch-action:none;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.sv .asa:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.sc .tp{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.sc .tp .ib.txt{width:auto;height:24px}
+.tc{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:var(--c);padding:0;cursor:pointer;flex:none}
+.tc.on{outline:2px solid var(--acc);outline-offset:1px}
+.tc.sin{background:linear-gradient(135deg,#fff 43%,#8f98ab 43% 57%,#fff 57%)}
+.ib.on{background:var(--acc);color:#fff}
+.ib.emo{font-size:15px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fila input,.fila select{flex:1 1 160px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel);font-size:15px;min-height:42px}
+.hk{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+.hk>div{flex:1;min-width:0}
+.chip{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--hov);color:var(--mut);margin:2px 4px 0 0;white-space:nowrap}
+.chip.az{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+ul.reglas{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.55}
+#vHooks .panel{margin-top:14px}
+
+/* 18-dic: clips más chicos en Mi selección */
+.tamSel{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.tamSel input{width:110px;accent-color:var(--acc)}
+.cab2 .der{align-items:center;flex-wrap:wrap}
+.selg{--sw:150px;gap:10px}
+.sc{width:var(--sw);container-type:inline-size;padding:7px;gap:5px}
+.sc .sh .nn{width:22px;height:22px;font-size:11px}
+.sc .sh b{font-size:12px}
+.sc .sm{font-size:11px}
+.sc .sm .ib,.sc .sb .ib{width:24px;height:24px}
+.sc .ib svg.i{width:15px;height:15px}
+.sc .ib.emo{font-size:13px}
+.sc .sb{gap:1px;flex-wrap:wrap;justify-content:center}
+.sc .ib.txt{display:inline-flex;align-items:center;gap:2px;padding:0 3px;font-size:10px;white-space:nowrap}
+.sc .sb .ib:not(.txt){width:22px}
+.sc .sb .ib.txt{width:auto}
+.sc .lt{font-size:11px}
+.sv .play span{width:36px;height:36px}
+@container (max-width:112px){.sc .pal{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Editor de reels</h1><p>Repers · toca ○ en cada clip, en el orden que quieras, y arma el video</p></div>
+  <nav class="tabs" aria-label="Secciones"><button data-vista="clips" class="on">🎬 Clips</button><button data-vista="crear">✨ Crear reel</button><button data-vista="hooks">🪝 Hooks</button><button data-vista="hechos">📁 Reels hechos <span id="nHechos"></span></button></nav>
+</header>
+<div class="aviso" id="aviso" role="status"></div>
+
+<main id="vHacer">
+  <section id="pTablero">
+    <div class="herr">
+      <span class="ayuda">Cada letra es un reel y el número, su orden: <b>A1 → A2 → A3</b> (el A2.1 va después del A2 o lo reemplaza) · <b>○</b> elegir · toca la imagen para verla grande · arrastra la franja de color para mover un bloque</span>
+      <label class="tam">Ver <select id="ver"><option value="">Todo</option></select></label>
+      <label class="tam">Tamaño <input type="range" id="tam" min="64" max="150" step="2" value="88"></label>
+      <button class="linkb" id="reordenar">Ordenar como al inicio</button>
+    </div>
+    <div class="tablero" id="tablero"><div class="vacio">Cargando tomas…</div></div>
+  </section>
+
+  <section id="pArmar" hidden>
+    <div class="armarW">
+      <div>
+        <div class="panel">
+          <div class="cab2">
+            <button class="btn" id="volver"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Volver a las tomas</button>
+            <h2>🎞️ Mi selección</h2><span class="tot" id="tot2"></span>
+            <div class="der"><label class="tamSel">Tamaño <input type="range" id="tamSel" min="110" max="200" step="5" value="150" aria-label="Tamaño de los clips de tu selección"></label><button class="btn" id="auto">Cortes automáticos</button></div>
+          </div>
+          <div class="selg" id="selg"></div>
+          <p class="nota">Arrastra cada clip desde su nombre para cambiar el orden · ⧉ duplicar (para usar otra parte) · 🌫️ difuminar: arrastra el círculo ⇕ para subir o bajar la línea, y elige ⬇ abajo o ⬆ arriba y el color · ✕ quitar · mueve las dos manillas para elegir el tramo · ⏺ y ⏹ marcan el inicio y el fin donde va el video.</p>
+        </div>
+        <div class="dos3">
+          <div class="panel">
+            <h3>⚙️ Armado</h3>
+            <div class="idi" id="idi" style="margin-top:10px"><button data-idi="es" class="on">Español</button><button data-idi="en">Inglés</button></div>
+            <div class="campo"><label for="musica">🎵 Música</label><div class="in"><select id="musica"></select><button class="btn" id="oirMusica" type="button" aria-label="Escuchar la música">▶</button></div></div>
+            <div class="campo"><label for="formula">🧪 Fórmula <span>del análisis viral</span></label><select id="formula"></select></div>
+            <div class="campo"><label for="gancho">🪝 Hook</label><select id="gancho"></select></div>
+            <div class="campo"><input id="hookLibre" placeholder="…o escribe el hook aquí" maxlength="80" aria-label="Escribir el hook"></div>
+            <label class="check"><input type="checkbox" id="outro"> Cierre «Beta» (3 s)</label>
+            <div class="armar"><button class="btn p" id="crearSel">✨ Crear reel con mi selección</button></div>
+          </div>
+          <div class="panel">
+            <h3>🤖 Automático</h3>
+            <div class="campo"><label for="aCre">Creador</label><select id="aCre"></select></div>
+            <div class="campo"><label for="aVid">Video</label><select id="aVid"></select></div>
+            <div class="dur" id="aFmt" style="margin-top:8px"></div>
+            <div class="armar"><button class="btn" id="aIa">🤖 Con IA</button><button class="btn" id="aRap">⚡ Rápido</button></div>
+            <p class="nota" id="aNota">Rápido arma el video con todas sus tomas y los cortes más movidos. Con IA elige las tomas, los tramos y los textos.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🧾 Plan del reel <span class="sub" id="planPor"></span></h3>
+          <div class="dur" id="planNota"></div>
+          <table class="plan"><thead><tr><th>#</th><th>Texto</th><th>Emoji</th></tr></thead><tbody id="planTx"></tbody></table>
+          <table class="plan"><thead><tr><th>#</th><th>Clip</th><th>Rol</th><th>Desde</th><th>Hasta</th><th>Dur</th><th></th></tr></thead><tbody id="planTo"></tbody></table>
+          <div class="armar"><span class="dur" id="planTot" style="align-self:center;margin-right:auto"></span><button class="btn p" id="renderPlan">🎬 Renderizar este plan</button><button class="btn" id="armarAmbos">En los dos idiomas</button></div>
+          <div class="cambio" id="cambioIa"><textarea id="iaPide" rows="2" placeholder="Pedir un cambio a la IA: más corto, otro hook, saca el A2.3…"></textarea><button class="btn" id="iaCambio">🔄 Aplicar cambio</button></div>
+        </div>
+      </div>
+      <aside class="lado">
+        <div class="panel">
+          <div class="tel"><div class="pv" id="pv"></div>
+            <div><div class="dur"><span class="num" id="durN">0 s</span>lo ideal es entre 10 y 15 s</div>
+              <div class="barra" aria-hidden="true"><s></s><i id="durB"></i></div>
+              <div class="dur" id="fmt"></div>
+              <button class="btn" id="verBorrador" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Ver borrador</button>
+            </div></div>
+        </div>
+        <div class="panel">
+          <h3>📱 Reel</h3>
+          <div class="prog" id="prog"><div class="barra"><i id="progB" style="width:0"></i></div><div class="dur" id="progT"></div></div>
+          <div class="err" id="err" hidden></div>
+          <div class="res" id="res"><div class="vacio">Aquí aparece el reel cuando lo armes.</div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="barraSel" id="barraSel" hidden>
+  <div class="tira" id="tira" aria-label="Clips elegidos, en orden"></div>
+  <span class="cuenta" id="cuenta"></span>
+  <button class="btn" id="vaciar">Limpiar selección</button>
+  <button class="btn p" id="irArmar">✂️ Recortar y crear reel<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+
+<div class="det" id="det" hidden></div>
+
+<section class="hechos" id="vHechos" hidden>
+  <h2>📁 Reels hechos</h2>
+  <p>Cada video guarda su receta: clips, cortes, textos y música. Ábrelo para cambiarlo o volver a descargarlo.</p>
+  <div class="lista" id="lista"><div class="vacio">Todavía no hay videos guardados.</div></div>
+</section>
+
+
+<section class="hechos" id="vHooks" hidden>
+  <h2>🪝 Hooks</h2>
+  <p>Los hooks del equipo, las reglas de los reels Repers, las fórmulas del análisis viral y los formatos.</p>
+  <div class="panel">
+    <h3>➕ Agregar hook</h3>
+    <div class="fila"><input id="hEs" placeholder="Texto en español" maxlength="80"><input id="hEn" placeholder="Texto en inglés (opcional)" maxlength="80"></div>
+    <div class="fila"><select id="hFmt" aria-label="Formato"><option value="estandar">Hook → ejecución → feature</option><option value="amigos">Buscando amigos</option><option value="">Cualquiera</option></select>
+      <select id="hCre" aria-label="Creador"></select><input id="hTipo" placeholder="Tipo (reto, humor, versus…)"><input id="hNota" placeholder="Nota"><button class="btn p" id="hAdd">Agregar</button></div>
+    <div class="dur" id="hMsg"></div>
+  </div>
+  <div class="panel"><h3>🪝 Hooks del equipo <span class="sub" id="hN"></span></h3><div id="hLista"></div></div>
+  <div class="panel"><h3>📐 Reglas de los reels Repers</h3><ul class="reglas" id="hReglas"></ul></div>
+  <div class="panel"><h3>🧪 Fórmulas (del análisis viral)</h3><div id="hForm"></div></div>
+  <div class="panel"><h3>🎞️ Formatos</h3><div id="hFmts"></div></div>
+</section>
+
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/config.js"></script>
+<script src="puente.js"></script>
+<script src="lib/mp4box.all.min.js"></script>
+<script src="lib/mediabunny.js"></script>
+<script type="module">
+import { armarReel, soporte, emojiDe, prepararAac } from './motor.js';
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// Dentro del Cerebro la página se desplaza por dentro (ver html.enCerebro en el CSS)
+const subir = () => (document.documentElement.classList.contains('enCerebro') ? document.body : window).scrollTo({ top: 0 });
+(async () => { try { const em = await self.claude?.use?.('embed'); const marcar = v => { if (v && typeof v === 'object' && v.en === 'cerebro') document.documentElement.classList.add('enCerebro'); }; marcar(em?.input?.()); em?.onInput?.(marcar); } catch {} })();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const coma = (x, d = 1) => Number(x).toFixed(d).replace('.', ',');
+const r2 = x => Math.round(x * 100) / 100;
+const ICO = {
+  todos: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>',
+  auto: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>',
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  dup: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  todo: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>',
+  mov: '<svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>' };
+const COLCRE = {};
+const COLCAT = { hook: '#E03131', jj: '#1E5FE0', rod: '#7048E8', sen: '#0C8599', mov: '#2F9E44', can: '#E8590C', cel: '#495057', app: '#C2255C', gp: '#1098AD', stk: '#B08900' };
+const DUR = { hook: [1.2, 2.2], intro: [1.5, 3.0], ejecucion: [1.0, 2.2], montaje: [0.6, 1.0], feature: [1.2, 2.4], cierre: [1.2, 2.0], '': [0.8, 1.8] };
+const OBJ = { estandar: 13, amigos: 14 };
+
+let D = null, sop = null, db = null, downloads = null, user = null, sample = null, HOOKS_DB = [], AUD = null;
+const byId = new Map();
+const S = { modo: 'video', idioma: 'es', editado: false, res: {}, ocupado: false, cur: 0,
+  reel: { formato: 'estandar', tomas: [], textos: null, musica: 'runner-musica-intro.mp3', outro: false } };
+const K = { sel: 'repers-ed2-reel', lay: 'repers-ed2-tablero', tam: 'repers-ed2-tam', modo: 'repers-ed2-modo' };
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const guardarReel = () => guardar(K.sel, { reel: S.reel, editado: S.editado });
+
+// ---------- cortes automáticos (los del editor del Mac) ----------
+function ventana(c, largo) {
+  if (c.corte) { const [a0, b0] = c.corte; const sub = { ...c, corte: null, dur: b0 - a0, mov: (c.mov || []).slice(Math.floor(a0), Math.floor(b0) + 1) }; const [a, b] = ventana(sub, Math.min(largo, b0 - a0)); return [r2(a0 + a), r2(a0 + b)]; }
+  const dur = c.dur || largo; if (largo >= dur) return [0, r2(dur)];
+  const mov = c.mov || []; let mejor = -1, ini = 0;
+  for (let t = 0; t + largo <= dur + 1e-6; t += 0.25) { const a = Math.floor(t), b = Math.max(a + 1, Math.floor(t + largo)), sl = mov.slice(a, b); const s = sl.length ? sl.reduce((x, y) => x + y, 0) / sl.length : 0; if (s > mejor) { mejor = s; ini = t; } }
+  return [r2(ini), r2(Math.min(dur, ini + largo))];
+}
+function tomaNueva(c) { const [a, z] = c.foto ? [0, 1.2] : (c.corte ? c.corte : ventana(c, Math.min(2.0, c.dur))); return { id: c.id, desde: a, hasta: z }; }
+function formatoDe(tomas) { return tomas.some(t => { const c = byId.get(t.id); return c && (c.rol === 'montaje' || c.rol === 'intro'); }) ? 'amigos' : 'estandar'; }
+function planDe(lista, formato, objetivo) {
+  const obj = objetivo || OBJ[formato];
+  const medios = lista.map(c => (DUR[c.rol] || DUR['']).reduce((a, b) => a + b) / 2), k = obj / Math.max(0.1, medios.reduce((a, b) => a + b, 0));
+  const largos = lista.map((c, i) => { const [lo, hi] = DUR[c.rol] || DUR['']; return Math.max(lo * 0.8, Math.min(hi, medios[i] * k, c.dur || hi)); });
+  let falta = obj - largos.reduce((a, b) => a + b, 0);
+  for (const pri of [['ejecucion', 'montaje'], ['feature', 'cierre', 'intro', ''], ['hook']]) lista.forEach((c, i) => {
+    if (falta <= 0.1 || !pri.includes(c.rol)) return;
+    const extra = Math.min(falta, Math.max(0, Math.min(4.5, c.dur || 0) - largos[i])); largos[i] += extra; falta -= extra;
+  });
+  return lista.map((c, i) => { const [a, b] = c.foto ? [0, r2(Math.min(largos[i], 1.6))] : ventana(c, largos[i]); return { id: c.id, desde: a, hasta: b }; });
+}
+function textosBase(f) { const t = f === 'amigos' ? D.textosAmigos : D.textosBase; return { es: t.es.map(x => [...x]), en: t.en.map(x => [...x]) }; }
+
+// ---------- bloques del tablero ----------
+const creadorDe = id => D.creadores.find(c => c.id === id) || { nombre: id };
+const ORD_CRE = [];
+const EJ = { hook: 'Gancho', jj: 'Jumping jacks', rod: 'Rodillas', sen: 'Sentadillas', mov: 'Movimiento', can: 'Cansado', cel: 'Celular', app: 'App', gp: 'Pantalla', stk: 'Sticker' };
+const SIN_EJ = [];
+const ROL = { hook: 'Hook', feature: 'Feature', intro: 'Intro', montaje: 'Montaje', cierre: 'Cierre' };
+const ROLN = { hook: 'Hook', ejecucion: 'Ejecución', feature: 'Feature', intro: 'Intro', montaje: 'Montaje', cierre: 'Cierre' };
+const tapaDe = (t, c) => (t && t.tapa !== undefined ? +t.tapa || 0 : (c && c.tapa) || 0);
+function bloques() {
+  const out = [];
+  if (S.modo === 'tipo') {
+    for (const ct of D.cats) {
+      const cl = D.clips.filter(c => c.cat === ct.id).sort((a, b) => ORD_CRE.indexOf(a.creador) - ORD_CRE.indexOf(b.creador) || (a.video > b.video ? 1 : a.video < b.video ? -1 : 0) || a.num - b.num);
+      if (cl.length) out.push({ k: 'cat|' + ct.id, nombre: ct.nombre, color: COLCAT[ct.id], clips: cl, auto: false });
+    }
+    return out;
+  }
+  for (const cre of ORD_CRE) {
+    const g = new Map();
+    for (const c of D.clips) if (c.creador === cre) { if (!g.has(c.video)) g.set(c.video, []); g.get(c.video).push(c); }
+    const ord = (D.orden || {})[cre] || [], pos = v => { const i = ord.indexOf(v); return i < 0 ? 99 : i; };
+    const cr = creadorDe(cre);
+    for (const [v, cl] of [...g.entries()].sort((a, b) => pos(a[0]) - pos(b[0]) || a[0].localeCompare(b[0]))) {
+      const corto = v.length === 1 ? `Video ${v}` : v, nombre = cr.biblioteca ? cr.nombre : `${cr.nombre} · ${corto}`;
+      out.push({ k: cre + '|' + v, nombre, sup: cr.biblioteca ? '' : cr.nombre, corto: cr.biblioteca ? cr.nombre : corto, color: COLCRE[cre] || '#495057', clips: cl.sort((a, b) => a.num - b.num), auto: !cr.biblioteca, cre, video: v });
+    }
+  }
+  return out;
+}
+function colsDef(n) { return n <= 8 ? n : Math.min(10, Math.ceil(n / 2)); }
+function colsMax() { const cw = +($('#tam').value || 88), w = ($('#tablero').clientWidth || innerWidth) - parseFloat(getComputedStyle($('#tablero')).paddingLeft) * 2; return Math.max(1, Math.floor((w - 30 - 8 - 18 + 8) / (cw + 8))); }
+function layout() { const L = leer(K.lay, {}); return L[S.modo] || { pilas: [], cols: {} }; }
+function guardarLayout(l) { const L = leer(K.lay, {}); L[S.modo] = l; guardar(K.lay, L); }
+
+function posiciones(id) { const r = []; S.reel.tomas.forEach((t, i) => { if (t.id === id) r.push(i + 1); }); return r; }
+function cardHtml(c, conCreador) {
+  const p = posiciones(c.id), cre = creadorDe(c.creador);
+  const meta = conCreador ? `${esc(cre.corto || cre.nombre)} · ` : '';
+  return `<div class="cd ${p.length ? 'sel' : ''}" data-id="${esc(c.id)}"><div class="im"><img src="${esc(c.mini || '')}" alt="" loading="lazy" data-det="${esc(c.id)}">${EJ[c.cat] && !SIN_EJ.includes(c.creador) ? `<i class="ej">${EJ[c.cat]}</i>` : ''}${ROL[c.rol] && !SIN_EJ.includes(c.creador) ? `<i class="rol">${ROL[c.rol]}</i>` : ''}</div>
+    <button class="cir" data-cir="${esc(c.id)}" aria-label="${p.length ? 'Quitar del reel' : 'Elegir para el reel'}: ${esc(c.nombre)}">${p.join('·')}</button>
+    <div class="nm">${c.cod ? `<b class="cod">${esc(c.cod)}</b> ` : ''}${esc(c.nombre)}</div><div class="du">${meta}${c.foto ? 'foto' : coma(c.dur) + ' s'}</div></div>`;
+}
+function pintarTablero() {
+  $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.modo === S.modo));
+  const todos = bloques(), bls = S.ver ? todos.filter(b => b.k.split('|')[0] === S.ver) : todos, porK = new Map(bls.map(b => [b.k, b])), L = layout();
+  const usados = new Set(), pilas = [];
+  for (const p of L.pilas || []) { const q = p.filter(k => porK.has(k) && !usados.has(k)); q.forEach(k => usados.add(k)); if (q.length) pilas.push(q); }
+  for (const b of bls) if (!usados.has(b.k)) pilas.push([b.k]);
+  const conCre = S.modo === 'tipo', cmax = colsMax();
+  $('#tablero').innerHTML = pilas.map(p => `<div class="pila">${p.map(k => { const b = porK.get(k); const cols = Math.max(1, Math.min(b.clips.length, cmax, (L.cols || {})[k] || colsDef(b.clips.length)));
+    const seg = b.clips.reduce((a, c) => a + (c.dur || 0), 0);
+    return `<div class="bl" data-k="${esc(k)}" style="--c:${b.color}">
+      <div class="banda" title="${esc(b.nombre)} · ${b.clips.length} clips · ${Math.round(seg)} s — arrastra para mover">
+        <button class="bt" data-todos="${esc(k)}" title="Elegir todos, en orden" aria-label="Elegir todos los clips de ${esc(b.nombre)}">${ICO.todos}</button>
+        ${b.auto ? `<button class="bt" data-auto="${esc(k)}" title="Reel automático con este video" aria-label="Reel automático con ${esc(b.nombre)}">${ICO.auto}</button>` : ''}
+        <span class="nom">${b.sup ? `<small>${esc(b.sup)}</small>` : ''}${esc(b.corto || b.nombre)}</span></div>
+      <div class="grid" style="--cols:${cols}">${b.clips.map(c => cardHtml(c, conCre)).join('')}</div>
+      <div class="rz" title="Estira para cambiar el ancho del bloque"></div></div>`; }).join('')}</div>`).join('');
+  S.bloques = new Map(todos.map(b => [b.k, b]));
+}
+function renumerar() {
+  $$('.cd').forEach(el => { const p = posiciones(el.dataset.id), b = el.querySelector('.cir'); el.classList.toggle('sel', p.length > 0); b.textContent = p.join('·'); });
+  pintarBarra();
+}
+
+// ---------- mover bloques: soltar al lado = otra columna; arriba o abajo = apilar ----------
+let ARR = null;
+document.addEventListener('pointerdown', e => {
+  const banda = e.target.closest('.banda'); if (!banda || e.target.closest('button')) return;
+  const bl = banda.closest('.bl'); e.preventDefault();
+  ARR = { bl, k: bl.dataset.k, x0: e.clientX, y0: e.clientY, mov: false, dest: null };
+});
+document.addEventListener('pointermove', e => {
+  if (RZ) return mueveRz(e);
+  if (!ARR) return;
+  if (!ARR.mov && Math.hypot(e.clientX - ARR.x0, e.clientY - ARR.y0) < 6) return;
+  if (!ARR.mov) { ARR.mov = true; ARR.bl.classList.add('arr'); }
+  $$('.d-izq,.d-der,.d-arr,.d-aba').forEach(x => x.classList.remove('d-izq', 'd-der', 'd-arr', 'd-aba'));
+  const t = document.elementFromPoint(e.clientX, e.clientY), v = t && t.closest('.bl');
+  ARR.dest = null;
+  if (v && v !== ARR.bl) { const r = v.getBoundingClientRect(), fy = (e.clientY - r.top) / r.height; const z = fy < .25 ? 'arr' : fy > .75 ? 'aba' : (e.clientX < r.left + r.width / 2 ? 'izq' : 'der'); v.classList.add('d-' + z); ARR.dest = { k: v.dataset.k, z }; }
+});
+document.addEventListener('pointerup', e => {
+  if (RZ) return sueltaRz();
+  if (!ARR) return; const a = ARR; ARR = null;
+  a.bl.classList.remove('arr'); $$('.d-izq,.d-der,.d-arr,.d-aba').forEach(x => x.classList.remove('d-izq', 'd-der', 'd-arr', 'd-aba'));
+  if (!a.mov || !a.dest) return;
+  const pilas = $$('#tablero .pila').map(p => [...p.children].map(b => b.dataset.k)).map(p => p.filter(k => k !== a.k)).filter(p => p.length);
+  const pi = pilas.findIndex(p => p.includes(a.dest.k)); if (pi < 0) return;
+  if (a.dest.z === 'izq' || a.dest.z === 'der') pilas.splice(a.dest.z === 'izq' ? pi : pi + 1, 0, [a.k]);
+  else { const j = pilas[pi].indexOf(a.dest.k); pilas[pi].splice(a.dest.z === 'arr' ? j : j + 1, 0, a.k); }
+  const L = layout(); L.pilas = pilas; guardarLayout(L); pintarTablero();
+});
+// ---------- ancho de cada bloque: estirar el borde derecho ----------
+let RZ = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.rz'); if (!h) return; e.preventDefault(); e.stopPropagation();
+  const bl = h.closest('.bl'), g = bl.querySelector('.grid'), c1 = g.querySelector('.cd'); if (!c1) return;
+  RZ = { bl, g, k: bl.dataset.k, n: g.children.length, x0: e.clientX, w0: g.offsetWidth, cw: c1.offsetWidth + 8, c: null };
+}, true);
+function mueveRz(e) { const c = Math.max(1, Math.min(RZ.n, Math.round((RZ.w0 + (e.clientX - RZ.x0) + 8) / RZ.cw))); if (c !== RZ.c) { RZ.c = c; RZ.g.style.setProperty('--cols', c); } }
+function sueltaRz() { if (RZ.c) { const L = layout(); L.cols = L.cols || {}; L.cols[RZ.k] = RZ.c; guardarLayout(L); } RZ = null; }
+
+// ---------- barra de abajo con la selección ----------
+const total = () => S.reel.tomas.reduce((a, t) => a + (t.hasta - t.desde), 0) + (S.reel.outro ? 3 : 0);
+function pintarBarra() {
+  const n = S.reel.tomas.length, enTablero = !$('#pTablero').hidden && !$('#vHacer').hidden;
+  $('#barraSel').hidden = !n || !enTablero;
+  $('#tira').innerHTML = S.reel.tomas.map((t, i) => { const c = byId.get(t.id); return `<button class="mt" data-i="${i}" style="background-image:url('${esc(c && c.mini || '')}')" title="${esc(c ? c.nombre : '')} — arrastra para cambiar el orden" aria-label="${i + 1}. ${esc(c ? c.nombre : '')}"><b>${i + 1}</b></button>`; }).join('');
+  $('#cuenta').innerHTML = `<b>${n} clip${n === 1 ? '' : 's'}</b> · ≈ ${coma(total())} s`;
+}
+function ordenable(cont, item, mango, listo) {
+  cont.addEventListener('pointerdown', e => {
+    const h = e.target.closest(mango); if (!h || !cont.contains(h) || e.target.closest('input,video,.ib,select')) return;
+    const it = h.closest(item); if (!it) return;
+    const x0 = e.clientX, y0 = e.clientY; let mov = false;
+    const mueve = ev => {
+      if (!mov && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      if (!mov) { mov = true; it.classList.add('arr'); }
+      ev.preventDefault();
+      const el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest(item);
+      if (t && t !== it && t.parentElement === cont) { const r = t.getBoundingClientRect(); cont.insertBefore(it, ev.clientX < r.left + r.width / 2 ? t : t.nextSibling); }
+    };
+    const fin = () => { window.removeEventListener('pointermove', mueve); window.removeEventListener('pointerup', fin); window.removeEventListener('pointercancel', fin); it.classList.remove('arr');
+      if (mov) { S.sinClick = Date.now(); listo([...cont.querySelectorAll(item)].map(x => +x.dataset.i)); } };
+    window.addEventListener('pointermove', mueve, { passive: false }); window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
+  });
+}
+function reordenar(orden) { S.reel.tomas = orden.map(i => S.reel.tomas[i]); S.cur = 0; limpiarRes(); guardarReel(); renumerar(); if (!$('#pArmar').hidden) pintarArmar(); }
+
+// ---------- elegir clips ----------
+function cambiarTomas(tomas) {
+  S.reel.tomas = tomas; const f = formatoDe(tomas);
+  if (f !== S.reel.formato || !S.editado) { S.reel.formato = f; if (!S.editado) S.reel.textos = textosBase(f); }
+  S.cur = Math.min(S.cur, Math.max(0, tomas.length - 1)); limpiarRes(); guardarReel(); renumerar();
+}
+function alternar(id) {
+  const c = byId.get(id); if (!c) return;
+  if (S.reel.tomas.some(t => t.id === id)) cambiarTomas(S.reel.tomas.filter(t => t.id !== id));
+  else cambiarTomas([...S.reel.tomas, tomaNueva(c)]);
+}
+function elegirTodos(k) { const b = S.bloques.get(k); if (!b) return; const ya = new Set(S.reel.tomas.map(t => t.id)); cambiarTomas([...S.reel.tomas, ...b.clips.filter(c => !ya.has(c.id)).map(tomaNueva)]); }
+function reelAuto(k) {
+  const b = S.bloques.get(k); if (!b) return;
+  const lista = b.clips.filter(c => c.rol !== 'descartar'), f = formatoDe(lista.map(c => ({ id: c.id })));
+  const extra = f === 'estandar' && !lista.some(c => c.rol === 'feature' || c.rol === 'cierre') ? (D.featuresSugeridas || []).filter(t => byId.has(t.id)).map(t => ({ ...t })) : [];
+  const largoExtra = extra.reduce((a, t) => a + t.hasta - t.desde, 0);
+  S.editado = false; cambiarTomas(planDe(lista, f, largoExtra ? Math.max(6, OBJ[f] - largoExtra) : 0).concat(extra));
+  const h = D.propios.find(x => b.video && b.video.length > 1 && x.texto.toLowerCase().startsWith(b.video.toLowerCase()));
+  if (h) { S.reel.textos.es[0] = [h.texto, '']; S.reel.textos.en[0] = [h.texto_en || h.texto, '']; guardarReel(); }
+  paso('armar');
+}
+
+// ---------- vista grande ----------
+function abrirDet(id) {
+  const c = byId.get(id); if (!c) return; const cre = creadorDe(c.creador), ct = D.cats.find(x => x.id === c.cat);
+  const elegido = S.reel.tomas.some(t => t.id === id);
+  const src = c.src.url || (c.src.partes && c.src.partes[0].url) || '';
+  $('#det').innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-label="${esc(c.nombre)}"><div class="vg">${c.foto ? `<img src="${esc(c.src.img)}" alt="">` : `<video src="${esc(src)}" autoplay muted loop playsinline controls></video>`}</div>
+    <div class="info"><button class="btn cerrar" data-cerrar="1">${ICO.x}Cerrar</button><h3>${esc(c.nombre)}</h3>
+      <div class="mt2">${esc(cre.biblioteca ? cre.nombre : cre.nombre + ' · ' + (c.video.length === 1 ? 'Video ' + c.video : c.video))} · ${c.foto ? 'foto' : coma(c.dur) + ' s'}${ct ? ' · ' + esc(ct.nombre) : ''}</div>
+      <p>${esc(c.desc || '')}</p>
+      <button class="btn ${elegido ? '' : 'p'}" data-cir="${esc(id)}" data-cerrar="1">${elegido ? 'Quitar del reel' : '○ Elegir para el reel'}</button></div></div>`;
+  $('#det').hidden = false;
+}
+function cerrarDet() { const d = $('#det'); d.hidden = true; d.innerHTML = ''; }
+
+// ---------- recortar y armar ----------
+function urlDe(c, t) { if (c.src.url) return { url: c.src.url, off: 0 }; const p = c.src.partes.filter(x => x.ini <= t + 1e-6).pop() || c.src.partes[0]; return { url: p.url, off: p.ini }; }
+function pintarArmar() {
+  const tom = S.reel.tomas;
+  $('#tot2').textContent = tom.length ? `${tom.length} clips · ≈ ${coma(total())} s` : '';
+  $('#selg').innerHTML = tom.length ? tom.map((t, i) => {
+    const c = byId.get(t.id); if (!c) return ''; const cre = creadorDe(c.creador), d = c.foto ? 3 : c.dur;
+    return `<div class="sc" data-i="${i}">
+      <div class="sh" title="Arrastra para cambiar el orden"><span class="nn">${i + 1}</span><b title="${esc(c.nombre)}">${c.cod ? `<span class="cod">${esc(c.cod)}</span> ` : ''}${esc(c.nombre)}</b></div>
+      <div class="sm"><span>${esc(cre.nombre)} · ${c.foto ? 'foto' : coma(c.dur) + ' s'}</span><button class="ib" data-dup="${i}" title="Duplicar (para usar otra parte)" aria-label="Duplicar">${ICO.dup}</button><button class="ib emo ${tapaDe(t, c) ? 'on' : ''}" data-tapa="${i}" title="Difuminar: tapa translúcida para poner el texto encima" aria-label="Difuminar">🌫️</button><button class="ib" data-quitar="${i}" title="Quitar del reel" aria-label="Quitar">${ICO.x}</button></div>
+      <div class="sv" id="sv${i}">${c.foto ? `<img src="${esc(c.src.img)}" alt="">` : `<video muted playsinline preload="none" poster="${esc(c.mini || '')}" data-i="${i}"></video><button class="play" data-play="${i}" aria-label="Reproducir el tramo"><span>${ICO.play}</span></button>`}${tapaHtml(t, c)}${asaHtml(i, t, c)}</div>${tapaCtrl(i, t, c)}
+      ${c.foto ? `<div class="lt">Foto fija · <b>${coma(t.hasta - t.desde)} s</b></div><div class="sb"><button class="ib txt" data-fdur="${i}:-0.2">−0,2 s</button><button class="ib txt" data-fdur="${i}:0.2">+0,2 s</button></div>` :
+      `<div class="rango"><div class="pista"></div><div class="tramo" id="tr${i}"></div>
+        <input type="range" min="0" max="${d}" step="0.05" value="${t.desde}" data-r="${i}:desde" aria-label="Inicio del tramo">
+        <input type="range" min="0" max="${d}" step="0.05" value="${t.hasta}" data-r="${i}:hasta" aria-label="Fin del tramo"></div>
+      <div class="lt" id="lt${i}"></div>
+      <div class="sb"><button class="ib txt" data-marca="${i}:desde" title="El tramo empieza donde va el video">⏺<span class="pal"> Inicio</span></button><button class="ib txt" data-marca="${i}:hasta" title="El tramo termina donde va el video">⏹<span class="pal"> Fin</span></button>
+        <button class="ib" data-todo="${i}" title="Usar el clip completo" aria-label="Clip completo">${ICO.todo}</button><button class="ib" data-movido="${i}" title="Lo más movido" aria-label="Lo más movido">${ICO.mov}</button></div>`}
+    </div>`; }).join('') : '<div class="vacio">Todavía no eliges clips. Vuelve a las tomas y toca ○ en cada una, en el orden que quieras.</div>';
+  tom.forEach((t, i) => actTramo(i));
+  pintarLado(); pintarPlan();
+}
+function actTramo(i) {
+  const t = S.reel.tomas[i], c = t && byId.get(t.id), tr = $('#tr' + i); if (!tr || !c) return;
+  tr.style.left = (t.desde / c.dur * 100) + '%'; tr.style.width = ((t.hasta - t.desde) / c.dur * 100) + '%';
+  $('#lt' + i).innerHTML = `${coma(t.desde)}–${coma(t.hasta)} s · <b>${coma(t.hasta - t.desde)} s</b>`;
+  $('#tot2').textContent = `${S.reel.tomas.length} clips · ≈ ${coma(total())} s`;
+  const pd = document.querySelector(`[data-pd="${i}"]`), ph = document.querySelector(`[data-ph="${i}"]`), pu = $('#pdur' + i);
+  if (pd && document.activeElement !== pd) pd.value = t.desde; if (ph && document.activeElement !== ph) ph.value = t.hasta; if (pu) pu.textContent = coma(t.hasta - t.desde);
+  if ($('#planTot')) $('#planTot').textContent = `Total ≈ ${coma(total())} s`;
+}
+function videoDe(i, t) {
+  const v = document.querySelector(`#sv${i} video`); if (!v) return null; const c = byId.get(S.reel.tomas[i].id), u = urlDe(c, t);
+  if (v.dataset.url !== u.url) { v.dataset.url = u.url; v.dataset.off = u.off; v.preload = 'auto'; v.src = u.url; }
+  return v;
+}
+function verTramo(i, t) { const v = videoDe(i, t); if (!v) return; const ir = () => { try { v.currentTime = Math.max(0, t - +v.dataset.off); } catch {} }; if (v.readyState >= 1) ir(); else v.addEventListener('loadedmetadata', ir, { once: true }); }
+function tocar(i) {
+  const t = S.reel.tomas[i], v = videoDe(i, t.desde); if (!v) return; const box = $('#sv' + i);
+  if (!v.paused) { v.pause(); box.classList.remove('on'); return; }
+  $$('.sv video').forEach(x => { if (x !== v && !x.paused) { x.pause(); x.closest('.sv').classList.remove('on'); } });
+  const off = () => +v.dataset.off, empezar = () => { const now = v.currentTime + off(); if (now < t.desde - 0.05 || now >= t.hasta - 0.05) v.currentTime = t.desde - off(); v.play().catch(() => {}); box.classList.add('on'); };
+  v.ontimeupdate = () => { const tt = S.reel.tomas[i]; if (!tt) return; if (v.currentTime + off() >= tt.hasta - 0.03) v.currentTime = tt.desde - off(); };
+  if (v.readyState >= 1) empezar(); else v.addEventListener('loadedmetadata', empezar, { once: true });
+}
+
+// ---------- lado derecho: vista previa, textos, música ----------
+function idxTexto(i) {
+  const tomas = S.reel.tomas, roles = tomas.map(t => (byId.get(t.id) || {}).rol || '');
+  if (S.reel.formato === 'amigos') {
+    let ini = 0; const inis = tomas.map(t => { const x = ini; ini += t.hasta - t.desde; return x; });
+    const mont = roles.map((r, k) => r === 'montaje' ? k : -1).filter(k => k >= 0), mitad = mont.length ? inis[mont[Math.floor(mont.length / 2)]] : ini / 2;
+    return roles[i] === 'intro' || roles[i] === 'hook' ? 0 : (inis[i] < mitad ? 1 : 2);
+  }
+  const G = { hook: 0, intro: 0, ejecucion: 1, montaje: 1, feature: 2, cierre: 2 }; let max = 0;
+  for (let k = 0; k <= i; k++) max = Math.max(max, G[roles[k]] ?? 1);
+  return max;
+}
+function tarjetaHtml(txt, code) {
+  const em = emojiDe(txt, code, D.emojis); const limpio = String(txt || '').replace(/[←-\u{1FAFF}‍️]/gu, '').trim();
+  const pal = esc(limpio).split(' '), ult = pal.pop();
+  return (pal.length ? pal.join(' ') + ' ' : '') + `<span style="white-space:nowrap">${ult}${em ? `<img src="${esc(em)}" alt="">` : ''}</span>`;
+}
+function textoDe(i) { let k = idxTexto(i); const tx = S.reel.textos[S.idioma]; while (k > 0 && !String((tx[k] || [])[0] || '').trim()) k--; return tx[k] || ['', '']; }
+function pintarPrev() {
+  if (S.borrador) return;
+  const i = Math.min(S.cur, S.reel.tomas.length - 1), t = S.reel.tomas[i], pv = $('#pv');
+  if (!t) { pv.style.backgroundImage = ''; pv.innerHTML = ''; return; }
+  const c = byId.get(t.id); pv.style.backgroundImage = c && c.mini ? `url('${c.mini}')` : '';
+  pv.innerHTML = tarjetaPv(i);
+}
+function tarjetaPv(i) {
+  const t = S.reel.tomas[i], c = t && byId.get(t.id); if (!t) return '';
+  const x = textoDe(i), hay = String(x[0] || '').trim(), tp = tapaDe(t, c), arriba = t.tapaDir === 'arriba';
+  const top = !tp ? 'top:15.6%' : arriba ? `top:${Math.max(14, tp * 50 - 6).toFixed(1)}%` : `top:calc(${tp * 100}% + 4%)`;
+  return tapaHtml(t, c) + (hay ? `<div class="tj" style="${top}">${tarjetaHtml(x[0], x[1])}</div>` : '');
+}
+const TAPA_COL = [['', 'Sin color'], ['#ffffff', 'Blanco'], ['#000000', 'Negro'], ['#1E5FE0', 'Azul Repers']];
+const rgbaDe = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const colorOk = h => /^#[0-9a-f]{6}$/i.test(h || '') ? h : '';
+function tapaHtml(t, c) {
+  const tp = tapaDe(t, c); if (!tp) return '';
+  const arriba = t.tapaDir === 'arriba', col = colorOk(t.tapaColor), pc = (tp * 100).toFixed(1) + '%';
+  return `<div class="tapado ${arriba ? 'arriba' : 'abajo'}" style="${arriba ? 'height' : 'top'}:${pc};background:${col ? rgbaDe(col, .38) : 'rgba(0,0,0,.12)'}"></div>`;
+}
+function asaHtml(i, t, c) {
+  const tp = tapaDe(t, c); if (!tp) return '';
+  return `<button class="asa" data-asa="${i}" style="top:${(tp * 100).toFixed(1)}%" title="Arrastra para subir o bajar la línea (o usa las flechas ↑ ↓)" aria-label="Mover la línea del difuminado">⇕</button>`;
+}
+function tapaCtrl(i, t, c) {
+  if (!tapaDe(t, c)) return '';
+  const arriba = t.tapaDir === 'arriba', col = colorOk(t.tapaColor);
+  return `<div class="tp"><button class="ib txt" data-tdir="${i}" title="Tapar desde abajo o desde arriba">${arriba ? '⬆' : '⬇'}<span class="pal"> ${arriba ? 'Arriba' : 'Abajo'}</span></button>${TAPA_COL.map(([h, n]) => `<button class="tc${h ? '' : ' sin'}${h === col ? ' on' : ''}" data-tcol="${i}:${h}" style="--c:${h || '#fff'}" title="${n}" aria-label="Color de la tapa: ${n}"></button>`).join('')}</div>`;
+}
+function moverTapa(i, f, sv) {
+  const t = S.reel.tomas[i]; if (!t) return;
+  f = Math.max(0.12, Math.min(0.88, f)); t.tapa = r2(f);
+  const pc = (f * 100).toFixed(1) + '%', h = sv && sv.querySelector('.asa'), ov = sv && sv.querySelector('.tapado');
+  if (h) h.style.top = pc; if (ov) { if (t.tapaDir === 'arriba') ov.style.height = pc; else ov.style.top = pc; }
+  if (S.cur === i) pintarPrev();
+}
+function pintarLado() {
+  const tot = total();
+  $('#durN').textContent = coma(tot) + ' s'; $('#durB').style.width = Math.min(100, tot / 20 * 100) + '%';
+  $('#fmt').textContent = S.reel.tomas.length ? 'Formato: ' + D.formatos[S.reel.formato].nombre : '';
+  pintarPrev();
+}
+const TL = { estandar: ['Gancho · arriba al inicio', 'Medio · mientras se juega', 'Final · con la app'], amigos: ['Intro', 'Montaje', 'Final'] };
+function emojiOpc(sel) { return '<option value="">—</option>' + Object.keys(D.emojis).sort().map(k => `<option value="${esc(k)}" ${k === sel ? 'selected' : ''}>${String.fromCodePoint(...k.split('-').map(h => parseInt(h, 16)))}</option>`).join(''); }
+function pintarTextos() {
+  const tx = S.reel.textos[S.idioma];
+  $('#planTx').innerHTML = tx.map((x, k) => `<tr><td>${k + 1}<small>${esc(TL[S.reel.formato][k].split(' · ')[0])}</small></td><td><input id="tx${k}" data-tx="${k}" value="${esc(x[0])}" maxlength="80" placeholder="${esc(TL[S.reel.formato][k])}${k === 0 ? ' · máx. 7 palabras' : ''}" aria-label="Texto ${k + 1}"></td><td><select data-em="${k}" aria-label="Emoji del texto ${k + 1}">${emojiOpc(x[1])}</select></td></tr>`).join('');
+  $$('#idi button').forEach(b => b.classList.toggle('on', b.dataset.idi === S.idioma));
+  const hl = $('#hookLibre'); if (hl && document.activeElement !== hl) hl.value = '';
+}
+function pintarPlan() {
+  const tom = S.reel.tomas;
+  $('#planPor').textContent = S.planPor ? '· ' + S.planPor : '';
+  $('#planNota').textContent = S.planNota || '';
+  $('#planTo').innerHTML = tom.length ? tom.map((t, i) => { const c = byId.get(t.id); if (!c) return ''; const cre = creadorDe(c.creador);
+    return `<tr><td>${i + 1}</td><td>${c.cod ? `<b class="cod">${esc(c.cod)}</b> ` : ''}${esc(c.nombre)} <span class="cre">${esc(cre.nombre)}</span></td><td>${esc(ROLN[c.rol] || '')}</td>
+      <td><input type="number" step="0.1" min="0" max="${c.dur}" data-pd="${i}" value="${t.desde}" aria-label="Desde, clip ${i + 1}"></td><td><input type="number" step="0.1" min="0" max="${c.dur}" data-ph="${i}" value="${t.hasta}" aria-label="Hasta, clip ${i + 1}"></td>
+      <td id="pdur${i}">${coma(t.hasta - t.desde)}</td><td><button class="ib" data-quitar="${i}" title="Quitar del reel" aria-label="Quitar">${ICO.x}</button></td></tr>`; }).join('')
+    : '<tr><td colspan="7" class="vacio">Todavía no hay tomas. Elige clips en 🎬 Clips o usa el armado automático.</td></tr>';
+  $('#planTot').textContent = tom.length ? `Total ≈ ${coma(total())} s` : '';
+}
+function pintarFormulas() {
+  const v = S.formula || '';
+  $('#formula').innerHTML = '<option value="">— sin fórmula —</option>' + D.formulas.map(f => `<option value="${esc(f.id)}" ${f.id === v ? 'selected' : ''}>${esc(f.id)} · ${esc(f.dur || '')}</option>`).join('');
+}
+function pintarAuto() {
+  if (!S.bloques) return;
+  const bls = [...S.bloques.values()].filter(b => b.auto), cres = [...new Set(bls.map(b => b.k.split('|')[0]))];
+  if (!cres.length) return;
+  if (!cres.includes(S.aCre)) S.aCre = cres[0];
+  $('#aCre').innerHTML = cres.map(c => `<option value="${esc(c)}" ${c === S.aCre ? 'selected' : ''}>${esc(creadorDe(c).nombre)}</option>`).join('');
+  const vids = bls.filter(b => b.k.split('|')[0] === S.aCre);
+  if (!vids.some(b => b.k === S.aVid)) S.aVid = vids[0].k;
+  $('#aVid').innerHTML = vids.map(b => `<option value="${esc(b.k)}" ${b.k === S.aVid ? 'selected' : ''}>${esc(b.corto || b.nombre)}</option>`).join('');
+  const b = S.bloques.get(S.aVid), lista = b ? b.clips.filter(c => c.rol !== 'descartar') : [], f = formatoDe(lista.map(c => ({ id: c.id })));
+  $('#aFmt').innerHTML = b ? `Formato: <b>${esc(D.formatos[f].nombre)}</b> · ${lista.length} clips` : '';
+}
+function pintarIA() {
+  const hay = !!sample;
+  $('#aIa').hidden = !hay; $('#cambioIa').hidden = !hay;
+  $('#aNota').textContent = hay ? 'Rápido arma el video con todas sus tomas y los cortes más movidos. Con IA elige las tomas, los tramos y los textos.' : 'Rápido arma el video con todas sus tomas y los cortes más movidos.' + (globalThis.claude.iaEstado && globalThis.claude.iaEstado() && !globalThis.claude.iaEstado().activa ? ' La IA se activa cuando se conecten los créditos de Claude.' : '');
+}
+function pintarGanchos() {
+  const fi0 = D.formulas.findIndex(f => f.id === S.formula), fs = fi0 >= 0 ? [[D.formulas[fi0], fi0]] : D.formulas.map((f, fi) => [f, fi]);
+  $('#gancho').innerHTML = '<option value="">Elegir un hook…</option>' +
+    `<optgroup label="🪝 Del equipo">${D.propios.map((h, i) => `<option value="p${i}">${esc(h.texto)}${h.creador ? ' · ' + esc(creadorDe(h.creador).nombre) : ''}</option>`).join('')}${HOOKS_DB.map(h => `<option value="d${esc(h.id)}">${esc(h.texto)}${h.creador ? ' · ' + esc(creadorDe(h.creador).nombre) : ''}</option>`).join('')}</optgroup>` +
+    fs.map(([f, fi]) => `<optgroup label="🧪 ${esc(f.id)}">${(f.hooks || []).map((h, hi) => `<option value="f${fi}.${hi}">${esc(h[0])}</option>`).join('')}</optgroup>`).join('');
+}
+function pintarMusica() { $('#musica').innerHTML = D.musica.map(m => `<option value="${esc(m.f)}" ${m.f === S.reel.musica ? 'selected' : ''}>${esc(m.n)}</option>`).join(''); $('#outro').checked = !!S.reel.outro; }
+function oirMusica(b) {
+  if (AUD && !AUD.paused) { AUD.pause(); b.textContent = '▶'; return; }
+  const m = D.musica.find(x => x.f === S.reel.musica); if (!m) return;
+  if (!AUD) AUD = new Audio();
+  if (AUD.dataset.f !== m.f) { AUD.dataset.f = m.f; AUD.src = globalThis.claude.musica(m.f); }
+  const ir = () => { try { AUD.currentTime = Math.max(0, (m.drop || 0) - 1.5); } catch {} AUD.play().then(() => { b.textContent = '⏸'; }).catch(() => {}); };
+  if (AUD.readyState >= 1) ir(); else AUD.addEventListener('loadedmetadata', ir, { once: true });
+  AUD.onended = AUD.onpause = () => { b.textContent = '▶'; };
+}
+
+// ---------- borrador: reproduce los tramos en orden en el teléfono ----------
+function pararBorrador() { if (!S.borrador) return; const v = S.borrador.v; v.pause(); v.removeAttribute('src'); S.borrador = null; $('#verBorrador').lastChild.textContent = 'Ver borrador'; pintarPrev(); }
+function verBorrador() {
+  if (S.borrador) return pararBorrador();
+  if (!S.reel.tomas.length) return;
+  const pv = $('#pv'); pv.innerHTML = '<video muted playsinline></video><div class="cap"></div>'; const v = pv.querySelector('video');
+  S.borrador = { v, i: -1 }; $('#verBorrador').lastChild.textContent = 'Detener';
+  const sig = () => {
+    if (!S.borrador) return; const b = S.borrador; b.i++;
+    if (b.i >= S.reel.tomas.length) { pararBorrador(); return; }
+    const t = S.reel.tomas[b.i], c = byId.get(t.id);
+    pv.querySelector('.cap').innerHTML = tarjetaPv(b.i);
+    if (c.foto) { v.removeAttribute('src'); pv.style.backgroundImage = `url('${c.src.img}')`; setTimeout(sig, (t.hasta - t.desde) * 1000); return; }
+    const u = urlDe(c, t.desde); pv.style.backgroundImage = c.mini ? `url('${c.mini}')` : '';
+    const ir = () => { v.currentTime = Math.max(0, t.desde - u.off); v.play().catch(() => {}); };
+    v.ontimeupdate = () => { if (v.currentTime + u.off >= t.hasta - 0.02) { v.ontimeupdate = null; sig(); } };
+    if (v.dataset.url === u.url && v.readyState >= 1) ir(); else { v.dataset.url = u.url; v.src = u.url; v.addEventListener('loadedmetadata', ir, { once: true }); }
+  };
+  sig();
+}
+
+// ---------- pasos ----------
+function paso(p) {
+  pararBorrador();
+  $$('[data-vista]').forEach(b => b.classList.toggle('on', b.dataset.vista === (p === 'armar' ? 'crear' : 'clips')));
+  $('#vHacer').hidden = false; $('#vHechos').hidden = true; $('#vHooks').hidden = true;
+  try { history.replaceState(null, '', p === 'armar' ? '#crear' : '#'); } catch {}
+  $('#pTablero').hidden = p !== 'tablero'; $('#pArmar').hidden = p !== 'armar';
+  if (p === 'armar') { if (!S.reel.textos) S.reel.textos = textosBase(S.reel.formato); pintarFormulas(); pintarGanchos(); pintarAuto(); pintarIA(); pintarArmar(); pintarTextos(); pintarMusica(); }
+  else renumerar();
+  pintarBarra(); subir();
+}
+function vista(v) {
+  if (v === 'hacer' || v === 'clips') { paso('tablero'); return; }
+  if (v === 'crear') { paso('armar'); return; }
+  pararBorrador();
+  $$('[data-vista]').forEach(b => b.classList.toggle('on', b.dataset.vista === v));
+  $('#vHacer').hidden = true; $('#vHechos').hidden = v !== 'hechos'; $('#vHooks').hidden = v !== 'hooks';
+  try { history.replaceState(null, '', '#' + v); } catch {}
+  if (v === 'hechos') pintarHechos();
+  if (v === 'hooks') pintarHooks();
+  pintarBarra(); subir();
+}
+
+// ---------- eventos ----------
+function limpiarRes() { for (const k of Object.keys(S.res)) URL.revokeObjectURL(S.res[k].url); S.res = {}; const r = $('#res'); if (r) r.innerHTML = '<div class="vacio">Aquí aparece el reel cuando lo armes.</div>'; }
+document.addEventListener('click', e => {
+  if (S.sinClick && Date.now() - S.sinClick < 300) return;
+  if (e.target.id === 'det') { cerrarDet(); return; }
+  const im = e.target.closest('[data-det]'); if (im) { abrirDet(im.dataset.det); return; }
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.vista) { vista(d.vista); return; }
+  if (d.modo) { S.modo = d.modo; guardar(K.modo, S.modo); pintarTablero(); return; }
+  if (d.cir) { alternar(d.cir); if (d.cerrar) cerrarDet(); return; }
+  if (d.cerrar) { cerrarDet(); return; }
+  if (d.todos) { elegirTodos(d.todos); return; }
+  if (d.auto) { reelAuto(d.auto); return; }
+  if (d.i !== undefined && b.classList.contains('mt')) { S.cur = +d.i; paso('armar'); return; }
+  if (d.play !== undefined) { tocar(+d.play); return; }
+  if (d.dup !== undefined) { const i = +d.dup, t = S.reel.tomas.slice(); t.splice(i + 1, 0, { ...t[i] }); cambiarTomas(t); pintarArmar(); return; }
+  if (d.quitar !== undefined) { const t = S.reel.tomas.slice(); t.splice(+d.quitar, 1); cambiarTomas(t); pintarArmar(); return; }
+  if (d.tapa !== undefined) { const t = S.reel.tomas[+d.tapa], c = t && byId.get(t.id); if (!t) return; t.tapa = tapaDe(t, c) ? 0 : (t.tapaDir === 'arriba' ? 0.45 : 0.55); limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.hborrar) { borrarHook(d.hborrar, b); return; }
+  if (d.tdir !== undefined) { const t = S.reel.tomas[+d.tdir], c = t && byId.get(t.id); if (!t) return; const tp = tapaDe(t, c) || 0.55; t.tapaDir = t.tapaDir === 'arriba' ? 'abajo' : 'arriba'; t.tapa = r2(Math.max(0.12, Math.min(0.88, 1 - tp))); S.cur = +d.tdir; limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.tcol !== undefined) { const [i, h] = d.tcol.split(':'), t = S.reel.tomas[+i]; if (!t) return; t.tapaColor = colorOk(h); S.cur = +i; limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.asa !== undefined) return;
+  if (d.marca) { const [i, k] = d.marca.split(':'), t = S.reel.tomas[+i], v = videoDe(+i, t.desde); if (!v || v.readyState < 1) { tocar(+i); return; } v.pause(); $('#sv' + i).classList.remove('on'); fijar(+i, k, v.currentTime + +v.dataset.off); pintarArmar(); return; }
+  if (d.todo !== undefined) { const t = S.reel.tomas[+d.todo], c = byId.get(t.id); t.desde = 0; t.hasta = r2(c.dur); limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.movido !== undefined) { const t = S.reel.tomas[+d.movido], c = byId.get(t.id); [t.desde, t.hasta] = ventana(c, t.hasta - t.desde); limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.fdur) { const [i, s] = d.fdur.split(':'), t = S.reel.tomas[+i]; t.hasta = r2(Math.min(6, Math.max(0.4, t.hasta - t.desde + +s)) + t.desde); limpiarRes(); guardarReel(); pintarArmar(); return; }
+  if (d.idi) { S.idioma = d.idi; pintarTextos(); pintarPrev(); return; }
+  if (d.bajar) { descargar(d.bajar); return; }
+  if (d.guardar) { guardarReceta(d.guardar); return; }
+  if (d.abrir) { abrirReceta(d.abrir); return; }
+  if (d.borrar) { borrarReceta(d.borrar, b); return; }
+  if (d.opus) { armar(d.opus.split(','), true); return; }
+  switch (b.id) {
+    case 'irArmar': paso('armar'); break;
+    case 'volver': paso('tablero'); break;
+    case 'vaciar': if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Limpiar? Toca otra vez'; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ''; b.textContent = 'Limpiar selección'; } }, 3500); } else { b.dataset.seguro = ''; b.textContent = 'Limpiar selección'; S.editado = false; cambiarTomas([]); } break;
+    case 'auto': { const lista = S.reel.tomas.map(t => byId.get(t.id)).filter(Boolean); if (lista.length) { S.reel.tomas = planDe(lista, S.reel.formato); limpiarRes(); guardarReel(); pintarArmar(); } break; }
+    case 'reordenar': { const L = leer(K.lay, {}); delete L[S.modo]; guardar(K.lay, L); pintarTablero(); break; }
+    case 'verBorrador': verBorrador(); break;
+    case 'armarEs': armar(['es']); break; case 'armarEn': armar(['en']); break; case 'armarAmbos': armar(['es', 'en']); break;
+    case 'renderPlan': armar([S.idioma]); break;
+    case 'crearSel': if (!S.reel.tomas.length) { mensaje('Primero elige clips en 🎬 Clips: toca ○ en cada uno, en el orden que quieras.'); break; } S.planPor = 'tu selección'; S.planNota = ''; pintarPlan(); armar([S.idioma]); break;
+    case 'aRap': if (S.aVid) { S.planPor = 'automático rápido'; S.planNota = ''; reelAuto(S.aVid); armar([S.idioma]); } break;
+    case 'aIa': if (S.aVid) iaAuto(S.aVid); break;
+    case 'iaCambio': iaCambio(); break;
+    case 'oirMusica': oirMusica(b); break;
+    case 'hAdd': agregarHook(); break;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#det').hidden) cerrarDet(); });
+function fijar(i, k, v) {
+  const t = S.reel.tomas[i], c = byId.get(t.id); v = Math.max(0, Math.min(c.dur, +v));
+  if (k === 'desde') t.desde = r2(Math.min(v, t.hasta - 0.3)); else t.hasta = r2(Math.max(v, t.desde + 0.3));
+  limpiarRes(); guardarReel();
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.r) { const [i, k] = t.dataset.r.split(':'); fijar(+i, k, t.value); const tt = S.reel.tomas[+i]; t.value = tt[k]; actTramo(+i); const v = document.querySelector(`#sv${i} video`); if (v) { v.pause(); $('#sv' + i).classList.remove('on'); } verTramo(+i, tt[k]); S.cur = +i; pintarLado(); return; }
+  if (t.id === 'tamSel') { aplicarTamSel(t.value, true); return; }
+  if (t.id === 'hookLibre') { S.reel.textos[S.idioma][0][0] = t.value; S.editado = true; limpiarRes(); const x = $('#tx0'); if (x) x.value = t.value; pintarPrev(); guardarReel(); return; }
+  if (t.dataset.tx !== undefined) { S.reel.textos[S.idioma][+t.dataset.tx][0] = t.value; S.editado = true; limpiarRes(); pintarPrev(); guardarReel(); }
+  if (t.id === 'tam') { document.documentElement.style.setProperty('--cw', t.value + 'px'); guardar(K.tam, +t.value); clearTimeout(S.tRe); S.tRe = setTimeout(pintarTablero, 250); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.em !== undefined) { S.reel.textos[S.idioma][+t.dataset.em][1] = t.value; S.editado = true; limpiarRes(); pintarPrev(); guardarReel(); }
+  if (t.id === 'musica') { S.reel.musica = t.value; if (AUD) AUD.pause(); limpiarRes(); guardarReel(); }
+  if (t.id === 'formula') { S.formula = t.value; pintarGanchos(); }
+  if (t.id === 'aCre') { S.aCre = t.value; S.aVid = ''; pintarAuto(); }
+  if (t.id === 'aVid') { S.aVid = t.value; pintarAuto(); }
+  if (t.id === 'ver') { S.ver = t.value; pintarTablero(); }
+  if (t.dataset.pd !== undefined || t.dataset.ph !== undefined) { const i = +(t.dataset.pd ?? t.dataset.ph), k = t.dataset.pd !== undefined ? 'desde' : 'hasta'; if (!S.reel.tomas[i] || t.value === '') return; fijar(i, k, t.value); pintarArmar(); }
+  if (t.id === 'outro') { S.reel.outro = t.checked; limpiarRes(); guardarReel(); pintarLado(); }
+  if (t.id === 'gancho' && t.value) {
+    let es, en; if (t.value[0] === 'p') { const h = D.propios[+t.value.slice(1)]; es = h.texto; en = h.texto_en || h.texto; } else if (t.value[0] === 'd') { const h = HOOKS_DB.find(x => x.id === t.value.slice(1)); if (!h) return; es = h.texto; en = h.texto_en || h.texto; } else { const [fi, hi] = t.value.slice(1).split('.').map(Number); [es, en] = D.formulas[fi].hooks[hi]; }
+    S.reel.textos.es[0] = [es, '']; S.reel.textos.en[0] = [en, '']; S.editado = true; t.value = ''; limpiarRes(); pintarTextos(); pintarPrev(); guardarReel();
+  }
+});
+
+// ---------- armar y descargar ----------
+function mensaje(txt, opus) { const e = $('#err'); e.hidden = !txt; e.innerHTML = txt ? esc(txt) + (opus ? ` <button class="btn" data-opus="${esc(opus)}" style="margin-top:8px">Armar igual con audio Opus</button>` : '') : ''; }
+async function armar(idiomas, permitirOpus = false) {
+  if (S.ocupado) return;
+  if (!S.reel.tomas.length) { mensaje('Primero elige al menos un clip.'); return; }
+  pararBorrador(); mensaje(''); S.ocupado = true; $$('.armar button').forEach(b => b.disabled = true); $('#res').querySelector('.vacio')?.remove();
+  const prog = $('#prog'); prog.classList.add('on');
+  const m = D.musica.find(x => x.f === S.reel.musica);
+  try {
+    for (const [n, idi] of idiomas.entries()) {
+      const tomas = S.reel.tomas.map(t => { const c = byId.get(t.id); return { src: c.src, desde: t.desde, hasta: t.hasta, rol: c.rol, tapa: tapaDe(t, c), tapaDir: t.tapaDir === 'arriba' ? 'arriba' : 'abajo', tapaColor: colorOk(t.tapaColor) }; });
+      const r = await armarReel({ tomas, textos: S.reel.textos[idi], formato: S.reel.formato, emojis: D.emojis, permitirOpus,
+        musica: m ? { url: globalThis.claude.musica(m.f), drop: m.drop, loop: !!m.loop } : null, outro: S.reel.outro ? { url: D.salidas[idi] } : null,
+        onProgreso: p => { const parte = p.fase === 'audio' ? 0.97 : (p.hecho / p.total) * 0.95; $('#progB').style.width = ((n + parte) / idiomas.length * 100) + '%'; $('#progT').textContent = `Armando ${idi === 'es' ? 'español' : 'inglés'}… ${p.fase === 'audio' ? 'música' : Math.round(p.hecho / p.total * 100) + ' %'}`; } });
+      if (S.res[idi]) URL.revokeObjectURL(S.res[idi].url);
+      S.res[idi] = { blob: r.blob, url: URL.createObjectURL(r.blob), info: r };
+    }
+    $('#progB').style.width = '100%'; $('#progT').textContent = 'Listo'; pintarRes();
+  } catch (e) {
+    if (e.codigo === 'sin_aac') mensaje(e.message + ' Ábrelo en Chrome o Safari actualizado en un computador.', sop && sop.opus ? idiomas.join(',') : '');
+    else mensaje('No se pudo armar: ' + (e.message || e));
+  } finally { S.ocupado = false; $$('.armar button').forEach(b => b.disabled = false); setTimeout(() => prog.classList.remove('on'), 900); }
+}
+function nombreReel() { const h = String((S.reel.textos.es[0] || [])[0] || 'reel').replace(/[←-\u{1FAFF}‍️]/gu, '').trim(); return h || 'reel'; }
+function pintarRes() {
+  $('#res').innerHTML = Object.entries(S.res).map(([idi, r]) => `<div class="rv"><video src="${r.url}" controls playsinline></video><div>
+    <h3>${idi === 'es' ? 'Español' : 'Inglés'}</h3><p>${coma(r.info.duracion)} s · armado en ${r.info.segundos.toFixed(0)} s · ${coma(r.blob.size / 1e6)} MB · audio ${r.info.audio === 'aac' ? 'AAC' : r.info.audio === 'opus' ? 'Opus (revisa que Instagram lo acepte)' : 'sin música'}</p>
+    <div class="acc">${downloads ? `<button class="btn p" data-bajar="${idi}">Descargar</button>` : ''}${db ? `<button class="btn" data-guardar="${idi}">Guardar receta</button>` : ''}</div></div></div>`).join('') +
+    (downloads ? '' : '<p class="nota">Para descargar, abre esta página desde Claude con tu cuenta.</p>');
+}
+async function descargar(idi) {
+  const r = S.res[idi]; if (!r || !downloads) return;
+  const fn = `${nombreReel().slice(0, 40).replace(/[^\p{L}\p{N} ]/gu, '').trim().replace(/\s+/g, '-') || 'reel'}-${idi}.mp4`;
+  try { await downloads.save({ filename: fn, data: r.blob }); } catch (e) { mensaje('La descarga no se completó: ' + (e.message || e)); }
+}
+
+
+function aplicarTamSel(v, guardarlo) {
+  v = Math.max(110, Math.min(200, Math.round(+v || 150)));
+  const g = $('#selg'); if (g) g.style.setProperty('--sw', v + 'px');
+  const r = $('#tamSel'); if (r && +r.value !== v) r.value = v;
+  if (guardarlo) guardar('repers-ed3-tamsel', v);
+}
+
+// arrastrar la línea del difuminado (y moverla con las flechas)
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('[data-asa]'); if (!h) return;
+  const i = +h.dataset.asa, sv = h.closest('.sv'); if (!S.reel.tomas[i] || !sv) return;
+  e.preventDefault(); e.stopPropagation(); try { h.setPointerCapture(e.pointerId); } catch {}
+  if (S.cur !== i) { S.cur = i; pintarPrev(); }
+  const mueve = ev => { const r = sv.getBoundingClientRect(); moverTapa(i, (ev.clientY - r.top) / r.height, sv); };
+  const fin = () => { h.removeEventListener('pointermove', mueve); h.removeEventListener('pointerup', fin); h.removeEventListener('pointercancel', fin); limpiarRes(); guardarReel(); pintarPrev(); };
+  h.addEventListener('pointermove', mueve); h.addEventListener('pointerup', fin); h.addEventListener('pointercancel', fin);
+}, true);
+document.addEventListener('keydown', e => {
+  const h = e.target.closest && e.target.closest('[data-asa]'); if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault(); const i = +h.dataset.asa, t = S.reel.tomas[i]; if (!t) return;
+  moverTapa(i, (tapaDe(t, byId.get(t.id)) || 0.55) + (e.key === 'ArrowUp' ? -0.02 : 0.02), h.closest('.sv')); limpiarRes(); guardarReel();
+});
+
+// ---------- automático con IA (como el editor del Mac) ----------
+function clipsDeBloques(ks) {
+  const vistos = new Set(), out = [];
+  for (const k of ks) { const b = S.bloques.get(k); if (!b) continue; for (const c of b.clips) if (c.rol !== 'descartar' && !vistos.has(c.id)) { vistos.add(c.id); out.push(c); } }
+  const f = formatoDe(out.map(c => ({ id: c.id })));
+  if (f === 'estandar' && !out.some(c => c.rol === 'feature' || c.rol === 'cierre')) for (const t of D.featuresSugeridas || []) { const c = byId.get(t.id); if (c && !vistos.has(c.id)) { vistos.add(c.id); out.push(c); } }
+  return out;
+}
+async function iaPlan(cands, instruccion) {
+  if (!sample) { mensaje('La IA no está disponible en esta vista.'); return; }
+  if (!cands.length) { mensaje('No hay tomas para armar.'); return; }
+  if (S.ocupado) return;
+  const f = formatoDe(cands.map(c => ({ id: c.id }))), fmt = D.formatos[f] || D.formatos.estandar;
+  const fo = D.formulas.find(x => x.id === S.formula) || null, hook = String((S.reel.textos && S.reel.textos[S.idioma][0][0]) || '').trim();
+  const filas = cands.map(c => `- ${c.id} | código=${c.cod || '-'} | rol=${c.rol || '?'} | ejercicio=${c.ejercicio || '-'} | ${c.foto ? 'foto fija' : 'dur=' + c.dur + 's'} | ${c.desc || c.nombre}`).join('\n');
+  const actual = instruccion && S.reel.tomas.length ? JSON.stringify({ tomas: S.reel.tomas.map(t => ({ id: t.id, desde: t.desde, hasta: t.hasta })), textos: S.reel.textos }) : '';
+  const prompt = `Eres el editor de reels de Repers (juego con ejercicio: la cámara del celular cuenta tus movimientos y mueves a tu avatar «Reper»). Decides con texto; no ves los videos. Escribe en castellano neutro, sin voseo.
+Arma un reel vertical. Formato: ${fmt.nombre} — ${fmt.explica || ''} (orden de roles: ${(fmt.orden || []).join(' → ')}).
+Reglas de Repers:
+${D.reglas.map(r => '- ' + r).join('\n')}
+Fórmula elegida: ${fo ? JSON.stringify(fo) : 'ninguna'}
+Hook pedido: ${instruccion ? 'el del plan actual, salvo que el cambio pida otro' : (hook && S.editado ? hook : 'elige tú según la fórmula')}
+Clips en el orden en que se grabaron (respeta ese orden; puedes saltarte alguno si sobra). Cada letra es un video y el número, su orden; un código con punto (A2.1) va después del A2 o es otra opción para ese mismo paso:
+${filas}
+${actual ? 'Plan actual: ' + actual : ''}
+${instruccion ? 'Cambio que se pide: ' + instruccion : ''}
+Duración total 10-15 s. Cortes de 1-2 s al inicio. Usa tramos dentro de la duración de cada clip (una foto fija dura 1-2 s).
+Textos: 3 en español y los mismos 3 en inglés. El 1 es el hook (máximo 7 palabras). El emoji va como código twemoji (ej. 1f440) o vacío.
+Responde SOLO un JSON así:
+{"tomas":[{"id":"id exacto de la lista","desde":0.0,"hasta":1.8}],"textos":{"es":[["hook",""],["texto 2",""],["texto 3",""]],"en":[["hook",""],["text 2",""],["text 3",""]]},"nota":"por qué, en una frase"}`;
+  S.ocupado = true; $$('.armar button, #iaCambio').forEach(b => b.disabled = true); mensaje('');
+  $('#planNota').textContent = 'La IA está armando el plan…';
+  let r;
+  try { r = await sample.json(prompt, { modelTier: 'default' }); }
+  catch (e) {
+    S.ocupado = false; $$('.armar button, #iaCambio').forEach(b => b.disabled = false); $('#planNota').textContent = S.planNota || '';
+    if (e && e.code === 'not_granted') { sample = null; pintarIA(); mensaje('La IA no está disponible para esta página.'); }
+    else mensaje(e && e.code === 'rate_limited' ? 'La IA está ocupada. Prueba de nuevo en un rato.' : e && ['tope', 'sin_credito', 'sin_llave', 'formato'].includes(e.code) ? e.message : 'La IA no respondió: ' + ((e && e.message) || e));
+    return;
+  }
+  S.ocupado = false; $$('.armar button, #iaCambio').forEach(b => b.disabled = false);
+  const ok = new Map(cands.map(c => [c.id, c])), tomas = [];
+  for (const t of (r && Array.isArray(r.tomas) ? r.tomas : [])) {
+    const c = ok.get(t && t.id); if (!c) continue;
+    const max = c.dur, a = Math.max(0, Math.min(max, +t.desde || 0)), b = Math.max(0, Math.min(max, +t.hasta || a + 1.5));
+    if (b - a >= 0.4) tomas.push({ id: c.id, desde: r2(a), hasta: r2(b) });
+  }
+  if (!tomas.length) { $('#planNota').textContent = S.planNota || ''; mensaje('La IA no devolvió tomas válidas. Prueba con ⚡ Rápido.'); return; }
+  const fmt2 = formatoDe(tomas), base = textosBase(fmt2), limpio = (x, k, idi) => { const v = Array.isArray(x) ? x : [x, '']; const t0 = String(v[0] || '').trim(); return t0 ? [t0.slice(0, 80), D.emojis[String(v[1] || '')] ? String(v[1]) : ''] : base[idi][k]; };
+  const tx = r.textos || {};
+  S.reel.tomas = tomas; S.reel.formato = fmt2;
+  S.reel.textos = { es: [0, 1, 2].map(k => limpio((tx.es || [])[k], k, 'es')), en: [0, 1, 2].map(k => limpio((tx.en || [])[k], k, 'en')) };
+  S.editado = true; S.cur = 0; S.planPor = 'armado por la IA'; S.planNota = String(r.nota || '').slice(0, 300);
+  limpiarRes(); guardarReel(); renumerar(); pintarArmar(); pintarTextos();
+  armar([S.idioma]);
+}
+function iaAuto(k) { S.planNota = ''; iaPlan(clipsDeBloques([k])); }
+function iaCambio() {
+  const pide = $('#iaPide').value.trim();
+  if (!S.reel.tomas.length) { mensaje('Primero arma un reel.'); return; }
+  if (!pide) { mensaje('Escribe qué quieres cambiar.'); return; }
+  const ks = [...new Set(S.reel.tomas.map(t => { for (const [k, b] of S.bloques) if (b.clips.some(c => c.id === t.id)) return k; return null; }).filter(Boolean))];
+  const cands = clipsDeBloques(ks); for (const t of S.reel.tomas) { const c = byId.get(t.id); if (c && !cands.includes(c)) cands.push(c); }
+  iaPlan(cands, pide);
+}
+
+// ---------- hooks ----------
+function pintarHooks() {
+  if (!$('#hCre').options.length) $('#hCre').innerHTML = '<option value="">Cualquier creador</option>' + ORD_CRE.map(c => `<option value="${esc(c)}">${esc(creadorDe(c).nombre)}</option>`).join('');
+  const fmtN = f => (D.formatos[f] || {}).nombre || '';
+  const fila = (h, base) => `<div class="hk"><div>🪝 <b>${esc(h.texto)}</b>${h.texto_en ? ` <span class="sub">/ ${esc(h.texto_en)}</span>` : ''}<br>${h.tipo ? `<span class="chip">${esc(h.tipo)}</span>` : ''}${h.creador ? `<span class="chip az">${esc(creadorDe(h.creador).nombre)}</span>` : ''}${h.formato ? `<span class="chip">${esc(fmtN(h.formato))}</span>` : ''}${h.nota ? ` <span class="sub">${esc(h.nota)}</span>` : ''}${base ? ' <span class="chip">del editor del Mac</span>' : ''}</div>${base || !db ? '' : `<button class="btn" data-hborrar="${esc(h.id)}">Borrar</button>`}</div>`;
+  $('#hN').textContent = `· ${D.propios.length + HOOKS_DB.length}`;
+  $('#hLista').innerHTML = HOOKS_DB.map(h => fila(h, false)).join('') + D.propios.map(h => fila(h, true)).join('');
+  $('#hReglas').innerHTML = D.reglas.map(r => `<li>${esc(r)}</li>`).join('');
+  $('#hForm').innerHTML = D.formulas.map(f => `<div class="hk"><div><b>${esc(f.id)}</b> <span class="chip">${esc(f.dur || '')}</span> <span class="sub">${esc(f.base || '')}</span><br><span class="sub">Clips:</span> ${(f.clips || []).map(esc).join(' → ')}${(f.hooks || []).map(h => `<br>• ${esc(h[0])} <span class="sub">/ ${esc(h[1] || '')}</span>`).join('')}</div></div>`).join('');
+  $('#hFmts').innerHTML = Object.values(D.formatos).map(f => `<div class="hk"><div><b>${esc(f.nombre)}</b> — ${esc(f.explica || '')}<br><span class="sub">Orden: ${(f.orden || []).map(r => ROLN[r] || r).join(' → ')}</span></div></div>`).join('');
+  $('#hAdd').disabled = !db; $('#hMsg').textContent = db ? '' : 'Para guardar hooks, abre esta página desde Claude con tu cuenta.';
+}
+async function agregarHook() {
+  const es = $('#hEs').value.trim(); if (!es) { $('#hMsg').textContent = 'Escribe el hook en español.'; return; }
+  if (!db) return; const id = 'h' + Date.now().toString(36), yo = user ? await user.id().catch(() => null) : null;
+  const doc = { texto: es, texto_en: $('#hEn').value.trim(), formato: $('#hFmt').value, creador: $('#hCre').value, tipo: $('#hTipo').value.trim(), nota: $('#hNota').value.trim(), por: yo, at: Date.now() };
+  try { await db.doc('hooks/' + id).set(doc); for (const x of ['#hEs', '#hEn', '#hTipo', '#hNota']) $(x).value = ''; $('#hMsg').textContent = 'Hook agregado. Ya aparece en ✨ Crear reel.'; }
+  catch (e) { $('#hMsg').textContent = 'No se pudo guardar: ' + (e.message || e); }
+}
+async function borrarHook(id, b) {
+  if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Seguro?'; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ''; b.textContent = 'Borrar'; } }, 4000); return; }
+  try { await db.doc('hooks/' + id).delete(); } catch (e) { $('#hMsg').textContent = 'No se pudo borrar: ' + (e.message || e); }
+}
+
+// ---------- videos hechos ----------
+let RECETAS = [];
+async function guardarReceta(idi) {
+  if (!db) return; const id = 'r' + Date.now().toString(36);
+  const yo = user ? await user.id().catch(() => null) : null;
+  const doc = { nombre: nombreReel(), formato: S.reel.formato, tomas: S.reel.tomas, textos: S.reel.textos, musica: S.reel.musica, outro: !!S.reel.outro, duracion: r2(total()), por: yo, at: Date.now() };
+  try { await db.doc('reels/' + id).set(doc); mensaje(''); const b = document.querySelector(`[data-guardar="${idi}"]`); if (b) { b.textContent = 'Guardado'; b.disabled = true; } } catch (e) { mensaje('No se pudo guardar: ' + (e.message || e)); }
+}
+async function pintarHechos() {
+  $('#nHechos').textContent = RECETAS.length ? `(${RECETAS.length})` : '';
+  if (!RECETAS.length) { $('#lista').innerHTML = `<div class="vacio">${db ? 'Todavía no hay videos guardados. Arma uno y aprieta «Guardar receta».' : 'Para ver los videos guardados, abre esta página desde Claude con tu cuenta.'}</div>`; return; }
+  let nombres = {};
+  if (user) { try { const ids = [...new Set(RECETAS.map(r => r.por).filter(Boolean))]; const ps = await user.profiles(ids); for (const id of ids) nombres[id] = (ps[id] && ps[id].name) || ''; } catch {} }
+  $('#lista').innerHTML = RECETAS.map(r => { const c = byId.get((r.tomas[0] || {}).id); const f = new Date(r.at);
+    return `<div class="hc"><div class="mi" style="background-image:url('${esc(c && c.mini || '')}')"></div><div><h3>${esc(r.nombre)}</h3>
+      <p>${f.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })} · ${r.tomas.length} clips · ${String(r.duracion).replace('.', ',')} s${nombres[r.por] ? ' · ' + esc(nombres[r.por]) : ''}</p>
+      <div class="acc"><button class="btn p" data-abrir="${esc(r.id)}">Abrir</button><button class="btn" data-borrar="${esc(r.id)}">Borrar</button></div></div></div>`; }).join('');
+}
+function abrirReceta(id) {
+  const r = RECETAS.find(x => x.id === id); if (!r) return;
+  S.reel = { formato: r.formato, tomas: r.tomas.filter(t => byId.has(t.id)).map(t => ({ ...t })), textos: JSON.parse(JSON.stringify(r.textos)), musica: r.musica, outro: !!r.outro };
+  S.editado = true; S.cur = 0; S.planPor = 'receta guardada'; S.planNota = r.origen ? 'Viene de: ' + r.origen : ''; limpiarRes(); guardarReel(); vista('crear');
+}
+async function borrarReceta(id, b) {
+  if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ''; b.textContent = 'Borrar'; } }, 4000); return; }
+  try { await db.doc('reels/' + id).delete(); } catch (e) { mensaje('No se pudo borrar: ' + (e.message || e)); }
+}
+
+// ---------- inicio ----------
+(async () => {
+  try { D = await globalThis.claude.catalogo(); Object.assign(COLCRE, D.colCre || {}); ORD_CRE.push(...(D.ordenCreadores || [])); SIN_EJ.push(...(D.sinEjercicio || [])); } catch { $('#tablero').innerHTML = '<div class="vacio">No se pudieron cargar las tomas.</div>'; return; }
+  for (const c of D.clips) byId.set(c.id, c);
+  const tam = leer(K.tam, 88); $('#tam').value = tam; document.documentElement.style.setProperty('--cw', tam + 'px');
+  aplicarTamSel(leer('repers-ed3-tamsel', 150));
+  S.modo = 'video';
+  const g = leer(K.sel, null);
+  if (g && g.reel && Array.isArray(g.reel.tomas)) { S.reel = { ...S.reel, ...g.reel, tomas: g.reel.tomas.filter(t => byId.has(t.id)) }; S.editado = !!g.editado; }
+  if (!S.reel.textos) S.reel.textos = textosBase(S.reel.formato);
+  $('#ver').innerHTML = '<option value="">Todo</option>' + ORD_CRE.map(c => `<option value="${esc(c)}">${esc(creadorDe(c).nombre)}</option>`).join('');
+  pintarTablero(); pintarGanchos(); renumerar();
+  ordenable($('#tira'), '.mt', '.mt', reordenar);
+  let anchoAnt = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - anchoAnt) < 40) return; anchoAnt = innerWidth; clearTimeout(S.tRe); S.tRe = setTimeout(pintarTablero, 200); });
+  ordenable($('#selg'), '.sc', '.sh', reordenar);
+  try { const f = new FontFace('Poppins', 'url(fonts/poppins-700.woff2)', { weight: '700' }); await f.load(); document.fonts.add(f); } catch {}
+  sop = await soporte();
+  const av = $('#aviso');
+  if (!sop.webcodecs || !sop.h264) { av.textContent = 'Este navegador no puede armar videos. Abre la página en Chrome o Safari actualizado, en un computador.'; av.classList.add('on'); }
+  else prepararAac().catch(() => { av.textContent = 'Este navegador no pudo preparar el audio en AAC, el formato de Instagram y TikTok. Para descargar con audio compatible, ábrela en Chrome o Safari actualizado en un computador.'; av.classList.add('on'); });
+  const deHash = () => ({ '#hechos': 'hechos', '#hooks': 'hooks', '#crear': 'crear' })[location.hash] || 'clips';
+  if (location.hash && location.hash !== '#') vista(deHash());
+  window.addEventListener('hashchange', () => vista(deHash()));
+  const cl = globalThis.claude;
+  if (cl && cl.use) {
+    cl.use('downloads').then(x => { downloads = x; if (Object.keys(S.res).length) pintarRes(); }).catch(() => {});
+    cl.use('user').then(x => { user = x; }).catch(() => {});
+    cl.use('sample').then(x => { sample = x; pintarIA(); }).catch(() => {});
+    cl.use('db').then(x => {
+      db = x; if (!x) { pintarHechos(); return; }
+      x.collection('reels').onSnapshot(sn => { RECETAS = sn.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); pintarHechos(); }, () => {});
+      x.collection('hooks').onSnapshot(sn => { HOOKS_DB = sn.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); pintarGanchos(); if (!$('#vHooks').hidden) pintarHooks(); }, () => {});
+    }).catch(() => {});
+  } else pintarHechos();
+})();
+}
+</script>
+</body>
+</html>

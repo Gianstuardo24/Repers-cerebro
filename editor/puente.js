@@ -77,7 +77,12 @@
   async function catalogo() {
     try { await listo; } catch { await new Promise(() => {}); }   // sin sesión: el aviso queda en pantalla
     const { urls } = await funcion('academia-media', { accion: 'ver', rutas: ['editor/catalogo.json'] });
-    const r = await fetch(urls[0], { cache: 'no-store' });
+    let r;
+    try { r = await fetch(urls[0], { cache: 'no-store' }); } catch (e) {
+      // sin regla CORS en R2 para este sitio, el navegador no deja leer los archivos
+      aviso('No se pudieron cargar las tomas', 'El almacenamiento de videos todavía no permite abrirlos desde esta página. Avísale al administrador del Cerebro.', false);
+      throw e;
+    }
     if (!r.ok) throw new Error('No se pudo leer el catálogo de tomas');
     const D = await r.json();
     for (const c of D.clips || []) {

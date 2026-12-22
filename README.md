@@ -35,7 +35,7 @@ Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que ree
 
 ## Pregúntale al Cerebro (`js/pregunta.js`)
 
-- Botón ✨ arriba (solo con sesión): el equipo pregunta y la IA responde con el brief, la librería, las tareas, el calendario, el equipo y las herramientas. También escribe el texto de un post en español e inglés, listo para copiar.
+- Un Reper flota abajo a la derecha (solo con sesión; dentro de una herramienta pasa a la barra de arriba): el equipo pregunta y la IA responde con el brief, la librería, las tareas, el calendario, el equipo y las herramientas. También escribe el texto de un post en español e inglés, listo para copiar.
 - Usa la misma función `editor-ia` (llave en el servidor, tope mensual y por persona, registro de uso). Nunca envía datos de jugadores.
 - Lee lo que el Cerebro ya cargó con `window.cerebro.datos()` (solo lectura) y el brief y la librería desde R2.
 

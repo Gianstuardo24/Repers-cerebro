@@ -11,35 +11,43 @@
   // ── estilos y piezas ──
   const css = document.createElement('style');
   css.textContent = `
-.iaBtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 13px;min-height:40px;font-weight:600;color:var(--ink);cursor:pointer}
-.iaBtn b{font-size:15px;line-height:1}
-@media(max-width:860px){.iaBtn .tx{display:none}}
-.iaPan{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:40;background:var(--panel);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.iaReper{position:fixed;right:22px;bottom:22px;z-index:39;width:64px;height:64px;border-radius:50%;border:4px solid #fff;padding:0;background:#1E5FE0 url(img/reper.png) center/cover;box-shadow:0 10px 26px rgba(15,63,168,.45);cursor:pointer;animation:iaFlota 3s ease-in-out infinite}
+.iaReper[hidden],.iaHola[hidden],.iaMini[hidden]{display:none}
+.iaReper:focus-visible{outline:3px solid #1E5FE0;outline-offset:3px}
+@keyframes iaFlota{50%{transform:translateY(-6px)}}
+.iaHola{position:fixed;right:98px;bottom:44px;z-index:39;background:#1E5FE0;color:#fff;font-weight:600;font-size:13px;padding:8px 12px;border-radius:14px 14px 4px 14px;box-shadow:0 8px 20px rgba(15,63,168,.35);white-space:nowrap;cursor:pointer}
+.iaMini{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#1E5FE0 url(img/reper.png) center/cover;box-shadow:0 2px 8px rgba(15,63,168,.35);cursor:pointer;padding:0}
+.iaPan{position:fixed;right:22px;bottom:102px;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 140px));z-index:40;background:var(--panel);border:2px solid #1E5FE0;border-radius:24px;box-shadow:0 22px 50px rgba(15,63,168,.3);display:flex;flex-direction:column;transform-origin:bottom right;animation:iaSale .2s ease-out}
+.iaPan::after{content:"";position:absolute;right:24px;bottom:-12px;width:22px;height:22px;background:var(--panel);border-right:2px solid #1E5FE0;border-bottom:2px solid #1E5FE0;transform:rotate(45deg)}
+.iaPan.arriba{top:68px;bottom:auto;transform-origin:top right}
+.iaPan.arriba::after{display:none}
 .iaPan[hidden]{display:none}
-.iaCab{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.iaCab h2{margin:0;font-size:17px;flex:1}
+@keyframes iaSale{from{transform:scale(.7);opacity:0}}
+@media(max-width:860px){.iaReper{bottom:76px;right:14px}.iaHola{bottom:96px;right:90px}.iaPan{right:10px;left:10px;width:auto;bottom:152px;height:calc(100dvh - 230px)}.iaPan::after{right:30px}.iaPan.arriba{height:calc(100dvh - 150px)}}
+@media (prefers-reduced-motion:reduce){.iaReper,.iaPan{animation:none}}
+.iaCab{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.iaCab h2{margin:0;font-size:16px;flex:1}
 .iaCab small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px}
-.iaX{border:0;background:none;font-size:20px;line-height:1;padding:6px 8px;border-radius:8px;color:var(--mut);cursor:pointer}
+.iaX{border:0;background:none;font-size:22px;line-height:1;padding:6px 9px;border-radius:9px;color:var(--mut);cursor:pointer}
 .iaX:hover{background:var(--hov)}
-.iaCuerpo{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.iaCuerpo{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .iaIntro{color:var(--mut);font-size:14px;line-height:1.5}
 .iaChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.iaChips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}
-.iaChips button:hover{border-color:var(--acc)}
-.iaP{align-self:flex-end;max-width:85%;background:var(--acc);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
-.iaR{align-self:flex-start;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 13px;font-size:14px;line-height:1.55}
+.iaChips button{border:1.5px solid #1E5FE0;background:var(--panel);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer;text-align:left}
+.iaP{align-self:flex-end;max-width:85%;background:#1E5FE0;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.iaR{align-self:flex-start;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:14px;line-height:1.55}
 .iaR p{margin:0 0 8px}.iaR p:last-child{margin:0}
 .iaR ul{margin:4px 0 8px;padding-left:18px}.iaR li{margin:2px 0}
 .iaR h4{margin:10px 0 4px;font-size:14px}
 .iaCopia{position:relative;margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .iaCopia pre{margin:0;padding:10px 12px 34px;white-space:pre-wrap;font:14px/1.5 Inter,system-ui,sans-serif}
-.iaCopia button{position:absolute;right:8px;bottom:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--acc);cursor:pointer}
+.iaCopia button{position:absolute;right:8px;bottom:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--acc);cursor:pointer}
 .iaEsp{color:var(--mut);font-size:13px;font-style:italic}
 .iaErr{color:var(--bad);font-size:13px}
 .iaPie{border-top:1px solid var(--line);padding:10px 12px 12px}
 .iaPie form{display:flex;gap:8px;align-items:flex-end}
-.iaPie textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font:16px/1.4 Inter,system-ui,sans-serif;max-height:140px;min-height:44px}
-.iaPie .env{border:0;background:var(--acc);color:#fff;border-radius:12px;min-width:46px;min-height:44px;font-size:18px;cursor:pointer}
+.iaPie textarea{flex:1;resize:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:10px 14px;font:16px/1.4 Inter,system-ui,sans-serif;max-height:140px;min-height:44px}
+.iaPie .env{border:0;background:#1E5FE0;color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;flex:none}
 .iaPie .env:disabled{opacity:.45;cursor:default}
 .iaNota{margin-top:6px;font-size:11.5px;color:var(--faint);line-height:1.4}
 .iaApagada{background:var(--accs);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink)}
@@ -47,13 +55,34 @@
   document.head.appendChild(css);
   const pan = document.createElement('aside');
   pan.className = 'iaPan'; pan.id = 'iaPan'; pan.hidden = true; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-label', 'Pregúntale al Cerebro');
-  pan.innerHTML = `<div class="iaCab"><h2>✨ Pregúntale al Cerebro<small>Responde con el brief, la librería, las tareas y el calendario</small></h2><button class="iaX" id="iaX" aria-label="Cerrar">✕</button></div>
+  pan.innerHTML = `<div class="iaCab"><h2>Pregúntale al Cerebro<small>Responde con el brief, la librería, las tareas y el calendario</small></h2><button class="iaX" id="iaX" aria-label="Cerrar">×</button></div>
   <div class="iaCuerpo" id="iaCuerpo"></div>
   <div class="iaPie"><form id="iaForm"><textarea id="iaIn" rows="1" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta"></textarea><button class="env" id="iaEnv" aria-label="Preguntar">➤</button></form><div class="iaNota" id="iaNota"></div></div>`;
   document.body.appendChild(pan);
-  const top = $q('header.top'), nueva = $q('#nueva');
-  if (top) { const b = document.createElement('button'); b.className = 'iaBtn'; b.id = 'iaAbrir'; b.innerHTML = '<b>✨</b><span class="tx">Pregúntale</span>'; b.title = 'Pregúntale al Cerebro'; b.hidden = true; top.insertBefore(b, nueva || null);
-    setInterval(() => { b.hidden = !(window.cerebro && window.cerebro.datos().perfil); }, 1000); }   // solo con sesión
+  // el Reper flota abajo a la derecha; dentro de una herramienta (editor, librería, brief) pasa a la barra de arriba para no tapar sus botones
+  const reper = document.createElement('button');
+  reper.className = 'iaReper'; reper.id = 'iaAbrir'; reper.hidden = true; reper.title = 'Pregúntale al Cerebro'; reper.setAttribute('aria-label', 'Pregúntale al Cerebro');
+  document.body.appendChild(reper);
+  const hola = document.createElement('div');
+  hola.className = 'iaHola'; hola.id = 'iaHola'; hola.hidden = true; hola.textContent = '¿Te ayudo?';
+  document.body.appendChild(hola);
+  const top = $q('header.top'), nueva = $q('#nueva'), mini = document.createElement('button');
+  mini.className = 'iaMini'; mini.id = 'iaAbrir2'; mini.hidden = true; mini.title = 'Pregúntale al Cerebro'; mini.setAttribute('aria-label', 'Pregúntale al Cerebro');
+  if (top) top.insertBefore(mini, nueva || null);
+  const conSesion = () => !!(window.cerebro && window.cerebro.datos().perfil);
+  const enHerramienta = () => { const v = document.getElementById('vivas'); return !!(v && !v.hidden); };
+  function ubicar() {
+    const s = conSesion(), h = enHerramienta();
+    reper.hidden = !s || h; mini.hidden = !s || !h;
+    pan.classList.toggle('arriba', h);
+    if (hola.dataset.ya !== '1' && s && !h && pan.hidden) {   // saluda una vez al día, unos segundos
+      hola.dataset.ya = '1';
+      let hoy = ''; try { hoy = new Date().toDateString(); if (localStorage.getItem('cerebro-ia-hola') === hoy) return; localStorage.setItem('cerebro-ia-hola', hoy); } catch {}
+      hola.hidden = false; setTimeout(() => { hola.hidden = true; }, 6000);
+    }
+    if (!s || h) hola.hidden = true;
+  }
+  setInterval(ubicar, 700);
 
   const CHIPS = [
     ['¿Qué tengo que hacer esta semana?', true],
@@ -219,11 +248,11 @@ Pregunta: ${pregunta}`.slice(0, 59000);
   }
 
   // ── abrir, cerrar, chips, copiar ──
-  function abrir() { pan.hidden = false; intro(); estado().then(intro); privado().catch(() => {}); setTimeout(() => $q('#iaIn').focus(), 50); }
-  function cerrar() { pan.hidden = true; }
+  function abrir() { hola.hidden = true; ubicar(); pan.hidden = false; intro(); estado().then(intro); privado().catch(() => {}); setTimeout(() => $q('#iaIn').focus(), 50); }
+  function cerrar() { pan.hidden = true; const b = enHerramienta() ? mini : reper; if (b && !b.hidden) b.focus(); }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'iaAbrir') { if (pan.hidden) abrir(); else cerrar(); return; }
+    if (b.id === 'iaAbrir' || b.id === 'iaAbrir2') { if (pan.hidden) abrir(); else cerrar(); return; }
     if (b.id === 'iaX') { cerrar(); return; }
     if (b.dataset.iachip !== undefined) { const [t, directo] = CHIPS[+b.dataset.iachip]; if (directo) preguntar(t); else { const i = $q('#iaIn'); i.value = t; i.focus(); i.setSelectionRange(t.length, t.length); } return; }
     if (b.hasAttribute('data-iacopiar')) { const t = b.parentElement.querySelector('pre').textContent; navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }, () => { b.textContent = 'Selecciónalo'; }); }
@@ -232,5 +261,6 @@ Pregunta: ${pregunta}`.slice(0, 59000);
   $q('#iaIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $q('#iaForm').requestSubmit(); } });
   $q('#iaIn').addEventListener('input', (e) => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pan.hidden) cerrar(); });
+  hola.addEventListener('click', abrir);
   window.preguntaCerebro = { abrir, cerrar };
 })();

@@ -276,6 +276,11 @@ ul.reglas{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.55}
 #planTx tr.sel td{background:var(--accs)}
 #planTx .pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #planTx td.cu{white-space:nowrap;color:var(--mut);font-size:12px}
+.postW{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.postTx p{margin:8px 0 4px;font-size:13px}
+.pcopia{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--line2);margin:4px 0 10px}
+.pcopia pre{margin:0;padding:10px 12px 40px;white-space:pre-wrap;font:14px/1.5 Inter,system-ui,sans-serif}
+.pcopia .btn{position:absolute;right:8px;bottom:6px;min-height:30px;padding:4px 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -365,6 +370,7 @@ ul.reglas{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.55}
           <div class="prog" id="prog"><div class="barra"><i id="progB" style="width:0"></i></div><div class="dur" id="progT"></div></div>
           <div class="err" id="err" hidden></div>
           <div class="res" id="res"><div class="vacio">Aquí aparece el reel cuando lo armes.</div></div>
+          <div class="postW" id="postW" hidden><button class="btn" id="postBtn">✍️ Texto del post (español e inglés)</button><div class="postTx" id="postTx"></div></div>
         </div>
       </aside>
     </div>
@@ -775,7 +781,7 @@ function pintarAuto() {
 }
 function pintarIA() {
   const hay = !!sample;
-  $('#aIa').hidden = !hay; $('#cambioIa').hidden = !hay;
+  $('#aIa').hidden = !hay; $('#cambioIa').hidden = !hay; const pw = $('#postW'); if (pw) pw.hidden = !hay;
   $('#aNota').textContent = hay ? 'Rápido arma el video con todas sus tomas y los cortes más movidos. Con IA elige las tomas, los tramos y los textos.' : 'Rápido arma el video con todas sus tomas y los cortes más movidos.' + (globalThis.claude.iaEstado && globalThis.claude.iaEstado() && !globalThis.claude.iaEstado().activa ? ' La IA se activa cuando se conecten los créditos de Claude.' : '');
 }
 function pintarGanchos() {
@@ -1364,6 +1370,39 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' || $('#pArmar').hidden || e.target.closest('input, textarea, select, button')) return;
   e.preventDefault(); verBorrador();
+});
+
+// ---------- texto del post (español e inglés) con la voz del brief ----------
+let POSTX = '';
+function formatoPost(t) {
+  return String(t || '').split(/```[a-zA-Z]*\n?/).map((x, i) => i % 2 === 1
+    ? `<div class="pcopia"><pre>${esc(x.trim())}</pre><button class="btn" data-copiarpost>Copiar</button></div>`
+    : esc(x).split('\n').map(l => l.trim()).filter(Boolean).map(l => `<p>${l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('')).join('');
+}
+async function textoPost() {
+  if (!sample) return;
+  const b = $('#postBtn'), out = $('#postTx'); b.disabled = true; out.innerHTML = '<p class="nota">Escribiendo el texto…</p>';
+  try {
+    const brief = globalThis.claude && globalThis.claude.textoBrief ? await globalThis.claude.textoBrief() : '';
+    const tx = l => ((S.reel.textos || {})[l] || []).map(x => String((x || [])[0] || '').trim()).filter(Boolean).join(' / ');
+    const fo = D.formulas.find(x => x.id === S.formula);
+    const pedido = `Escribe el texto (caption) para publicar este reel de Repers en Instagram y TikTok.
+Repers: juego gratis para el celular que se juega moviéndose frente a la cámara (la cámara lee el cuerpo y tu Reper, el avatar, hace lo mismo). Para niños de 8 a 14 años y sus familias. Beta gratis en iOS y Android.
+Textos que aparecen en el video. Español: ${tx('es') || '(sin textos)'}. Inglés: ${tx('en') || '(sin textos)'}.
+${fo ? 'Fórmula del video: ' + fo.base + '\n' : ''}Reglas de los reels: ${(D.reglas || []).join(' · ')}
+Entrega dos versiones: primero «**Español**» y luego «**Inglés**», cada una dentro de su propio bloque de código (\`\`\` al inicio y al final), lista para copiar: 1 a 3 frases con la voz de la marca del brief, emojis con moderación, un llamado a la acción y 3 a 6 hashtags al final. No agregues nada más.
+<brief>
+${String(brief || '').slice(0, 20000)}
+</brief>`;
+    const r = await sample(pedido);
+    POSTX = r.text || ''; out.innerHTML = formatoPost(POSTX);
+  } catch (e) { out.innerHTML = `<p class="err">${esc((e && e.message) || 'No se pudo escribir el texto.')}</p>`; }
+  finally { b.disabled = false; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'postBtn') { textoPost(); return; }
+  if (b.hasAttribute('data-copiarpost')) { const t = b.parentElement.querySelector('pre').textContent; navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }, () => { b.textContent = 'Selecciónalo'; }); }
 });
 
 (async () => {

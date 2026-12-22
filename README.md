@@ -33,10 +33,17 @@ Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que ree
 - **IA**: el botón «Con IA» llama a `editor-ia`, que usa la llave de Claude guardada como secreto `ANTHROPIC_API_KEY` (créditos mensuales de la API del plan Max). La llave nunca llega a la página. Tope en `equipo_ajustes`, clave `ia`: gasto estimado del mes (`topeMensualUSD`, US$20) y usos por persona en 24 horas (`topeDiarioPersona`, 40). Cada uso queda en `editor_ia_uso`. Si la llave no está, el botón no aparece.
 - Dentro del Cerebro se abre en un marco que se carga una vez y queda abierto al cambiar de sección; también se puede abrir aparte en `editor/`.
 
+## Pregúntale al Cerebro (`js/pregunta.js`)
+
+- Botón ✨ arriba (solo con sesión): el equipo pregunta y la IA responde con el brief, la librería, las tareas, el calendario, el equipo y las herramientas. También escribe el texto de un post en español e inglés, listo para copiar.
+- Usa la misma función `editor-ia` (llave en el servidor, tope mensual y por persona, registro de uso). Nunca envía datos de jugadores.
+- Lee lo que el Cerebro ya cargó con `window.cerebro.datos()` (solo lectura) y el brief y la librería desde R2.
+
 ## Editor nuevo, en prueba (`editor2/`)
 
 - Link aparte: el editor de hoy (`editor/`) no cambia hasta que se apruebe este.
 - Suma los videos de la librería (agrupados: grabados por personas · dentro de la app · material Repers), una vista previa que corre y los textos en una línea de tiempo: cada texto tiene su tramo y su lugar sobre el video (se arrastra).
+- «✍️ Texto del post»: con la IA activa, escribe el texto para publicar el reel en español e inglés, con la voz del brief.
 - Usa las mismas bibliotecas, fuentes y emojis de `editor/`; guarda su borrador aparte en el navegador.
 
 ## Librería y brief (`libreria/`, `brief/`)

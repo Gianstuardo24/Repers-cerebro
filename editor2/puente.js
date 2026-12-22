@@ -253,6 +253,27 @@
     return s;
   }
 
+
+  // ── texto del brief (privado, en R2), para que la IA escriba con la voz de la marca ──
+  let BRIEF = null;
+  async function textoBrief() {
+    if (BRIEF !== null) return BRIEF;
+    try {
+      try { await listo; } catch { return ''; }
+      const { urls } = await funcion('academia-media', { accion: 'ver', rutas: ['brief/pagina.html'] });
+      const r = await fetch(urls[0], { cache: 'no-store' }); if (!r.ok) throw new Error('brief');
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      doc.querySelectorAll('style,script,video,img,svg').forEach((x) => x.remove());
+      const out = [], BL = 'h1,h2,h3,h4,p,li,td,th,pre,figcaption,blockquote,dt,dd,summary';
+      doc.querySelectorAll(BL).forEach((el) => {
+        if (el.parentElement && el.parentElement.closest(BL)) return;
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim(); if (t) out.push((/^h[12]$/i.test(el.tagName) ? '## ' : /^h[34]$/i.test(el.tagName) ? '### ' : el.tagName === 'LI' ? '- ' : '') + t);
+      });
+      BRIEF = out.join('\n');
+    } catch { BRIEF = ''; }
+    return BRIEF;
+  }
+
   window.claude = {
     async use(nombre) {
       try { await listo; } catch { return null; }
@@ -265,5 +286,6 @@
     catalogo,
     musica,
     iaEstado: () => IA,
+    textoBrief,
   };
 })();

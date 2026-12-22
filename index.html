@@ -526,7 +526,10 @@ function arrancar(){const h=location.hash.slice(1);if(h&&V[h])pg=h;
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&perfil){perfil=null;yo=null;mostrarLogin('Se cerró tu sesión. Vuelve a entrar.')}});
  iniciar().catch(e=>{console.error(e);mostrarLogin('No se pudo conectar. Revisa tu internet y vuelve a intentar.')})}
 pintar();arrancar();
+// para «Pregúntale al Cerebro» (js/pregunta.js): solo lectura de lo que ya está cargado
+window.cerebro={datos:()=>({T,F,P,TOOLS,perfil,quien:quien(),hoy:hoyISO()}),sb:()=>sb};
 }
 </script>
+<script src="js/pregunta.js"></script>
 
 </body></html>

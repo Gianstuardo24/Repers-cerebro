@@ -18,6 +18,7 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Editor de reels: IA | Supabase, función `editor-ia` (código en `supabase/funciones/`), con tope |
 | Propuestas: lista, votos, estado y nota | Supabase, tabla `equipo_propuestas` (`supabase/migraciones/005_propuestas.sql`) |
 | Propuestas: imágenes | Supabase Storage, depósito privado `propuestas` (links temporales de 6 h, solo con sesión) |
+| Lista para cotizar: fotos | Mismo depósito privado, carpeta `cotizar/` (columna `imagen` de `equipo_cotizar`) |
 
 - **Nada del equipo está escrito en el código**: nombres, cargos, herramientas, pasos de accesos y el catálogo de tomas salen de la base o de R2, y solo se ven con sesión iniciada.
 - **Seguridad por filas**: solo los integrantes de la Academy ven y editan; borrar tareas, fechas o ítems es solo del administrador; los ajustes del equipo los cambia solo el administrador. En el editor, cada reel o hook lo borra quien lo hizo o el administrador.

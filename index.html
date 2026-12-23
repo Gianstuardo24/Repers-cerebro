@@ -177,6 +177,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .copia textarea{width:100%;min-height:140px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:13px/1.45 ui-monospace,Menlo,monospace;padding:8px}
 .me button#salir{margin-left:auto}
 .cct>div{flex:1;min-width:0}.cct .chip{flex:none}
+.cimg{display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--line2);border-radius:10px;padding:0;background:#fff;overflow:hidden;cursor:zoom-in}.cimg img{display:block;width:100%;height:100%;object-fit:contain}
 .pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .pcard{overflow:hidden;display:flex;flex-direction:column}
 .pimg{display:block;width:100%;aspect-ratio:1;border:0;padding:0;background:var(--hov);cursor:zoom-in;border-bottom:1px solid var(--line2)}
@@ -385,7 +386,7 @@ const totC=x=>(+x.cantidad||0)*(+x.precio||0);
 const pesos=n=>'$'+Math.round(+n||0).toLocaleString('es-CL');
 function notaHTML(s){const md=String(s||''),re=/\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g;let o='',i=0,m;
  while((m=re.exec(md))){o+=esc(md.slice(i,m.index))+`<a class="lnk" href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])} ↗</a>`;i=re.lastIndex}return o+esc(md.slice(i))}
-function cCard(x){const t=totC(x);return `<article class="box cc"><div class="cct"><div><b>${esc(x.item)}</b><small>${esc(x.proveedor||'Sin proveedor')}</small></div><span class="chip ${x.estado==='Elegido'?'o':x.estado==='Falta precio'?'v':x.estado==='Cotizado'?'nw':''}">${esc(x.estado)}</span></div>
+function cCard(x){const t=totC(x),fo=x.imagen&&urlP(x.imagen);return `<article class="box cc">${fo?`<button class="cimg" data-czoom="${esc(x.id)}" aria-label="Ver la foto de ${esc(x.item)}"><img src="${esc(fo)}" alt="${esc(x.item)}" loading="lazy"></button>`:''}<div class="cct"><div><b>${esc(x.item)}</b><small>${esc(x.proveedor||'Sin proveedor')}</small></div><span class="chip ${x.estado==='Elegido'?'o':x.estado==='Falta precio'?'v':x.estado==='Cotizado'?'nw':''}">${esc(x.estado)}</span></div>
  <div class="ccn"><div><span>Cant.</span><b>${x.cantidad!=null?esc(String(+x.cantidad)):'—'}</b></div><div><span>Precio c/u</span><b>${x.precio!=null&&+x.precio?pesos(x.precio):'—'}</b></div><div><span>Total</span><b>${x.precio!=null&&t?pesos(t):'—'}</b></div></div>
  ${x.nota?`<div class="ccnota">${notaHTML(x.nota)}</div>`:''}${puedeEscribir()?`<div class="ka"><button class="mini" data-cedit="${esc(x.id)}">Editar</button></div>`:''}</article>`}
 V['h-cotizar']=()=>{const est=[...new Set(COT.map(x=>x.estado))];if(cotF!=='Todos'&&!est.includes(cotF))cotF='Todos';
@@ -425,6 +426,7 @@ async function votarP(id,v){const x=PROP.find(p=>p.id===id);if(!x)return;const n
 function abrirP(id){const x=PROP.find(p=>p.id===id);if(!x)return;abiertaP=id;confP=null;
  $('#pE').innerHTML=EST_P.map(e=>`<option>${esc(e)}</option>`).join('');$('#pT').value=x.titulo||'';$('#pE').value=x.estado||'Propuesta';$('#pN').value=x.nota||'';
  $('#pBorrar').hidden=!dueno;$('#pBorrar').textContent='Borrar propuesta';$('#ov').hidden=false;$('#dlgP').hidden=false;$('#pE').focus()}
+function zoomC(id){const x=COT.find(c=>c.id===id),u=x&&urlP(x.imagen);if(!u)return;const z=$('#pZoom');z.innerHTML=`<div><img src="${esc(u)}" alt="${esc(x.item)}"><b>${esc(x.item)}</b></div>`;z.hidden=false}
 function zoomP(id){const x=PROP.find(p=>p.id===id),u=x&&urlP(x.imagen);if(!u)return;const z=$('#pZoom');z.innerHTML=`<div><img src="${esc(u)}" alt="${esc(x.titulo)}"><b>${esc(x.titulo)}</b></div>`;z.hidden=false}
 $('#pZoom').addEventListener('click',()=>{$('#pZoom').hidden=true});
 $('#dlgP').addEventListener('submit',async e=>{e.preventDefault();const titulo=$('#pT').value.trim();if(!titulo||!abiertaP)return;
@@ -529,6 +531,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.pvoto){votarP(d.pid,d.pvoto);return}
  if(d.pedit){abrirP(d.pedit);return}
  if(d.pzoom){zoomP(d.pzoom);return}
+ if(d.czoom){zoomC(d.czoom);return}
  if(b.id==='cCopiar'){copiarFaltan();return}
  if(b.id==='salir'){salir();return}
  if(d.reint){iniciar();return}
@@ -570,12 +573,13 @@ async function cargarAjustes(){const {data,error}=await sb.from('equipo_ajustes'
  const adm=PERF.find(p=>p.rol==='admin');ADMK=(adm&&persDe(adm.usuario))||ADMK}
 async function cargarTareas(){const {data,error}=await sb.from('equipo_tareas').select('*');if(error)throw error;T=(data||[]).map(deDB).filter(t=>t.t&&P[t.who]);cargado.t=true;cargado.lento=false}
 async function cargarFechas(){const {data,error}=await sb.from('equipo_fechas').select('*').order('fecha');if(error)throw error;F=(data||[]).map(r=>({id:r.id,t:r.titulo,fecha:r.fecha,hora:r.hora||'',quien:r.persona,por:r.creada_por}))}
-async function cargarCot(){const {data,error}=await sb.from('equipo_cotizar').select('*').order('orden').order('item');if(error)throw error;COT=data||[];cargado.c=true}
+async function cargarCot(){const {data,error}=await sb.from('equipo_cotizar').select('*').order('orden').order('item');if(error)throw error;COT=data||[];cargado.c=true;await firmarFotos(COT.map(x=>x.imagen))}
+async function firmarFotos(rs){if(Date.now()-purlT>5*3600e3){for(const k in PURL)delete PURL[k];purlT=Date.now()}
+ const faltan=[...new Set(rs.filter(Boolean))].filter(r=>!PURL[r]);if(!faltan.length)return;
+ try{const {data:u,error:e2}=await sb.storage.from('propuestas').createSignedUrls(faltan,21600);if(e2)throw e2;for(const x of u||[])if(x.signedUrl)PURL[x.path]=x.signedUrl}catch(e){console.error(e)}}
 async function cargarProp(){const {data,error}=await sb.from('equipo_propuestas').select('*').order('lista').order('orden').order('titulo');if(error)throw error;PROP=data||[];cargado.p=true;
  const rutas=[...new Set(PROP.flatMap(x=>[x.imagen,...(Array.isArray(x.productos)?x.productos.map(q=>q.foto):[])]).filter(Boolean))];
- if(Date.now()-purlT>5*3600e3){for(const k in PURL)delete PURL[k];purlT=Date.now()}
- const faltan=rutas.filter(r=>!PURL[r]);if(!faltan.length)return;
- try{const {data:u,error:e2}=await sb.storage.from('propuestas').createSignedUrls(faltan,21600);if(e2)throw e2;for(const x of u||[])if(x.signedUrl)PURL[x.path]=x.signedUrl}catch(e){console.error(e)}}
+ await firmarFotos(rutas)}
 let tRec=null,cargando=false,canal=null;
 function recargar(){if(!perfil)return;clearTimeout(tRec);tRec=setTimeout(async()=>{if(cargando){recargar();return}cargando=true;
  try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp()]);avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar()}

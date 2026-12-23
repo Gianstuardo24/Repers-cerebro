@@ -16,12 +16,21 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Editor de reels: catálogo de tomas, videos, miniaturas y música | Cloudflare R2, carpeta `editor/`, igual que los videos de la Academy (función `academia-media`) |
 | Editor de reels: reels y hooks guardados | Supabase, tabla `editor_docs` |
 | Editor de reels: IA | Supabase, función `editor-ia` (código en `supabase/funciones/`), con tope |
+| Propuestas: lista, votos, estado y nota | Supabase, tabla `equipo_propuestas` (`supabase/migraciones/005_propuestas.sql`) |
+| Propuestas: imágenes | Supabase Storage, depósito privado `propuestas` (links temporales de 6 h, solo con sesión) |
 
 - **Nada del equipo está escrito en el código**: nombres, cargos, herramientas, pasos de accesos y el catálogo de tomas salen de la base o de R2, y solo se ven con sesión iniciada.
 - **Seguridad por filas**: solo los integrantes de la Academy ven y editan; borrar tareas, fechas o ítems es solo del administrador; los ajustes del equipo los cambia solo el administrador. En el editor, cada reel o hook lo borra quien lo hizo o el administrador.
 - La clave pública (anon) de `js/config.js` puede ir en el código: sin sesión no se lee nada.
 - Los cambios se ven en vivo para todo el equipo (Supabase Realtime) y la página se actualiza al volver a ella.
 - La librería de videos y el brief todavía se abren en Claude.
+
+## Propuestas (sección del menú)
+
+- Una lista más, como la lista para cotizar: cada tarjeta trae imagen, detalle, precio, pedido mínimo, los productos que cubre (con su link) y una nota.
+- Cada integrante vota 👍 o 👎 (función `equipo_propuesta_votar`: cada uno cambia solo su voto) y cualquiera cambia el estado: Propuesta, Me gusta, Elegido o Descartado. Borrar es solo del administrador.
+- Las imágenes están en el depósito privado `propuestas` de Supabase Storage; la página pide links temporales con la sesión. En el código no hay ninguna imagen ni dato de las propuestas.
+- En **Hoy** aparece un aviso con las que te faltan por votar (en el celular, Propuestas no está en el menú de abajo).
 
 ## Editor de reels (`editor/`)
 

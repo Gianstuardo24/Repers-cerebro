@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Guiones de anuncios · Cerebro Repers</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0d12);--ink:light-dark(#0c0f16,#f3f6ff);--mut:light-dark(#4c5567,#a9b4cb);--line:light-dark(#cfd6e4,#2c3447);--blue:#1e5fe0;--link:light-dark(#1e5fe0,#86adff);--sel:light-dark(#dfe9ff,#14284f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.big,.nu{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}[hidden]{display:none!important}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800}h2{font-size:26px;line-height:1.15;font-weight:800}
+.band{padding:28px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button{font:500 16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-donde="guiones">
+
+<style>
+.top{background:var(--blue);color:#fff}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.tabs [aria-pressed=true]{background:#fff;color:#1e5fe0;border-color:#fff}
+.goal{max-width:68ch;margin-top:6px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:190px;margin-top:20px}
+.bars button{flex:1;padding:0;border:0;border-radius:8px 8px 0 0;background:#0f3fa3;color:#fff;font-weight:700;min-height:26px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;transition:height .25s}
+.bars button.hi{background:#fff;color:#1e5fe0}.bars button.off{opacity:.35}
+.cap{font-size:14px;margin-top:8px}
+</style>
+<style>
+.vb{border:2px solid var(--blue);border-radius:16px;padding:16px 18px;margin-bottom:24px;display:grid;gap:10px}.vb button{font-size:15px}
+.vb [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.nn{display:inline-block;min-width:22px;border-radius:99px;background:#fff;color:#1e5fe0;font-size:13px;font-weight:700;padding:0 6px}.tabs [aria-pressed=true] .nn{background:#1e5fe0;color:#fff}
+.imp textarea{width:100%;min-height:110px;font:14px Inter,system-ui,sans-serif;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;margin:12px 0}
+.ro .pen,.ro .op button,.ro .hd .row,.ro #nw,.ro .grip,.ro #reset,.ro #ord,.ro .hint,.ro .op:has(input){display:none}.ro #out li{cursor:default;padding-left:14px}
+</style>
+<section class="band" id="vacio"><div class="in"><h1 id="vacioT">Cargando los guiones…</h1><p id="vacioP" style="margin-top:10px;max-width:65ch"></p></div></section>
+<section class="band imp" id="imp" hidden><div class="in"><label for="impT"><b>Pega aquí lo que copiaste en la página de Claude</b></label><textarea id="impT"></textarea><button class="pri" data-acc="importar" style="background:var(--blue);border-color:var(--blue);color:#fff">Traer los guiones</button><p class="cap" id="impM" role="status"></p></div></section>
+<div id="todo" hidden><header class="band top"><div class="in">
+<h1>Guiones de anuncios Repers</h1>
+<nav class="tabs" id="tabs" aria-label="Videos"></nav>
+<h2 id="vt"></h2><p class="goal" id="vf" style="font-weight:700"></p><p class="goal" id="vg"></p>
+<div class="bars" id="bars"></div>
+<p class="cap">Energía del locutor en cada frase: parte serio y se va descontrolando. Toca una barra para ir a su frase.</p>
+</div></header>
+<style>
+.work{display:grid;gap:36px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+.side{position:sticky;top:16px;border:2px solid var(--blue);border-radius:16px;padding:20px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ln{border-top:1px solid var(--line);padding:20px 0;scroll-margin-top:12px}.ln.off .body{display:none}
+.hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}.hd h3{font-size:18px;font-weight:700}
+.hd button{border-color:var(--line);font-size:14px;flex:none}
+.sc{margin:6px 0 2px}.vo{color:var(--mut);font-size:15px}
+.op{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:11px 12px;border-radius:10px;margin-top:8px;border:2px solid var(--line)}
+.op.sel{background:var(--sel);border-color:var(--link)}
+.op>span{flex:1 1 220px}.op small{display:block;font-size:13px;color:var(--mut)}
+.op button{flex:none;font-size:15px;color:var(--link)}.op.sel button{background:var(--blue);border-color:var(--blue);color:#fff}
+.op .pen{width:44px;padding:0;display:grid;place-items:center}.op .wide{flex-basis:100%}
+#ed{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:10px;border-radius:8px;border:2px solid var(--link);background:var(--bg);color:inherit}
+.cnt{font-weight:700}.pend{color:var(--mut)}
+.op input[type=text]{width:100%;font:16px Inter,system-ui,sans-serif;border:0;border-bottom:2px solid var(--line);background:none;color:inherit;padding:4px 0}
+.rq{font-size:14px;color:var(--mut);margin-top:8px}
+#out{margin:14px 0;padding:0;list-style:none}
+#out li{display:flex;gap:4px;align-items:center;margin-bottom:8px;padding:8px 12px 8px 2px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:grab;user-select:none;-webkit-user-select:none}
+#out li.drag{border-color:var(--link);background:var(--sel);cursor:grabbing;box-shadow:0 8px 20px #0005}
+#out b{color:var(--link);display:block;font-size:14px}
+.grip{border:0;padding:0;width:40px;font-size:22px;flex:none;color:var(--mut);cursor:inherit;touch-action:none}
+.hd .ar{width:44px;padding:0;font-size:20px}.ar:disabled{opacity:.3;cursor:default}
+#nw{border:2px solid var(--blue);border-radius:16px;padding:18px;margin-bottom:24px;display:grid;gap:12px}
+#nw label{font-weight:500;display:grid;gap:4px}#nw textarea,#nw input,#nw select{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;padding:9px 11px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit}
+.big{font-size:40px;font-weight:800;line-height:1}.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+<main class="band"><div class="in"><div class="vb" id="vb"></div><div class="vw" role="group" aria-label="Ventana"><button id="v-ed">Edición</button><button id="v-es">Escenas</button></div></div>
+<style>
+.vw{display:flex;gap:8px;margin-bottom:24px}.vw button{font-size:18px;font-weight:700;min-height:52px;padding:10px 24px;flex:0 1 180px}
+.vw [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.more{border:0;padding:6px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.esc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);border:2px solid var(--blue);border-radius:18px;overflow:hidden;margin-bottom:24px;scroll-margin-top:12px}
+.esc .ve{background:var(--blue);color:#fff;padding:24px;display:flex;flex-direction:column;gap:14px;min-height:300px}
+.esc .ve :focus-visible{outline-color:#fff}.esc .ve p{font-size:21px;line-height:1.4;font-weight:500}
+.esc .di{padding:24px;display:grid;gap:22px;align-content:center}
+.esc h3{font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}.esc .di h3{color:var(--link)}
+.esc .nu{font-size:44px;font-weight:800;line-height:1}.esc .fr{font-size:26px;line-height:1.25;font-weight:700}
+.esc .pen{width:44px;padding:0;display:grid;place-items:center;flex:none;font-size:0}
+.esc .ton{font-size:18px}.esc ul{margin:8px 0 0;padding-left:20px}
+.en{display:flex;gap:5px;align-items:center;margin-top:12px;font-size:15px}.en i{width:26px;height:10px;border-radius:3px;background:var(--line)}.en i.y{background:var(--blue)}.en span{margin-left:6px}
+.tag{display:inline-block;font-size:14px;font-weight:500;color:var(--mut)}
+@media(max-width:700px){.esc{grid-template-columns:minmax(0,1fr)}.esc .ve{min-height:0}}
+[hidden]{display:none!important}
+</style>
+<div class="in" id="big" hidden></div><div class="in work" id="work">
+<section aria-label="Frases"><div class="row" style="margin-bottom:18px"><button id="reset">Borrar mi selección</button></div><p class="hint" style="margin-bottom:18px">Aprieta <b>Seleccionar</b> en la frase que te guste, o el lápiz para editarla antes. Las otras opciones se minimizan y las puedes volver a abrir. Si una escena completa no va en el video, usa <b>Quitar escena</b>.</p><form id="nw"><h2>Crear una frase</h2>
+<label>Qué dice<textarea id="nf" rows="2" placeholder="Escribe la frase nueva"></textarea></label>
+<label>Quién la dice<select id="nq"><option>Locutor</option><option>Científico</option><option>Reper gigante</option><option>Chica 1</option><option>Chica 2</option><option>Otro personaje</option></select></label>
+<label>Qué se ve (opcional)<input id="ns" type="text" autocomplete="off"></label>
+<button class="pri">Agregar al guion</button></form><div id="lines"></div></section>
+<aside class="side" id="side" aria-label="Guion armado"><h2>Tu guion</h2><p style="margin:10px 0 0"><span class="big" id="dur"></span> aprox.</p><p class="cnt" id="cnt" style="margin-top:8px" role="status"></p><p class="cap"><span class="hint">Arrastra las tarjetas para cambiar el orden. En el teléfono, desde los puntitos.</span></p><ol id="out"></ol>
+<div class="row"><button class="pri" id="cp">Copiar guion con escenas</button><button id="cv">Copiar solo la voz</button><button id="ord">Orden original</button></div><p class="cap" id="msg" role="status"></p></aside>
+</div></main>
+<style>
+.str{background:#0c0f16;color:#fff}.str ol,.str ul{padding-left:22px;max-width:75ch}.str li{margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px}
+</style>
+<section class="band str" id="notas" hidden><div class="in two" id="notasC"></div></section>
+<div class="band" id="impAb" hidden style="padding-block:18px"><div class="in"><button data-acc="abrirImp">Traer otra vez desde Claude</button></div></div></div>
+<script src="../js/vendor/supabase.js"></script><script src="../js/config.js"></script><script src="app.js"></script>
+</body></html>

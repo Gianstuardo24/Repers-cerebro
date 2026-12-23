@@ -310,7 +310,7 @@ function ping(forzar){if(!perfil||!yo)return;const t=Date.now();if(!forzar&&t-tP
 async function cargarActividad(){if(!dueno)return;try{
  const [a,p]=await Promise.all([sb.from('equipo_actividad').select('creado,usuario,tabla,accion,titulo,detalle').order('creado',{ascending:false}).limit(40),sb.from('equipo_presencia').select('usuario,visto,donde')]);
  if(!a.error)ACT=a.data||[];if(!p.error)PRES=p.data||[];const b=$('#actBox');if(b)b.outerHTML=actividadHtml()}catch(e){console.error(e)}}
-const DONDE={hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief',editor2:'Editor nuevo (prueba)'};
+const DONDE={hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief','h-guiones':'Guiones',guiones:'Guiones',editor2:'Editor nuevo (prueba)'};
 const EST={hacer:'Por hacer',curso:'En curso',listo:'Listo'};
 const persId=id=>{const pf=PERF.find(x=>x.id===id);return pf?persDe(pf.usuario):null};
 function haceT(ts){const s=(Date.now()-new Date(ts).getTime())/1000;if(s<90)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';
@@ -332,7 +332,7 @@ function actividadHtml(){
  return `<section class="box" id="actBox" style="margin-top:18px"><div class="bh"><h3>Actividad del equipo</h3><span class="sp"></span><span class="pcc">Solo la ves tú</span></div><div class="bb">
   <ul class="presl">${gente}</ul><h4 class="acth">Últimos cambios</h4>${acts?`<ul class="actl">${acts}</ul>`:'<p class="pcc">Todavía no hay cambios registrados. Desde ahora queda anotado quién mueve tareas, cambia la lista para cotizar o guarda reels.</p>'}</div></section>`}
 V.her=()=>{const q=quien(),xs=[...TOOLS].sort((a,b)=>(b.para.includes(q)?1:0)-(a.para.includes(q)?1:0));
- return `<div class="ph"><div><h1>Herramientas</h1><p>La lista para cotizar, el editor de reels, la librería y el brief se abren aquí mismo, con tu cuenta. La Academy se abre aparte.</p></div></div>
+ return `<div class="ph"><div><h1>Herramientas</h1><p>La lista para cotizar, los guiones, el editor de reels, la librería y el brief se abren aquí mismo, con tu cuenta. La Academy se abre aparte.</p></div></div>
  <div class="tgr">${xs.map(x=>`<section class="box tcard ${x.para.includes(q)?'mio':''}"><span class="ti">${ic(x.ic)}</span><b>${esc(x.t)}</b><p>${esc(x.d)}</p><div class="who">${x.para.map(k=>avatar(k,'s')).join('')}</div>${x.tipo==='interna'?`<button class="btn ${x.para.includes(q)?'p':''}" data-pg="h-${esc(x.k)}">Abrir</button>`:`<a class="btn ${x.para.includes(q)?'p':''}" href="${esc(x.u)}" target="_blank" rel="noopener">${x.tipo==='claude'?'Abrir en Claude':'Abrir'} ${ic('ext')}</a>`}</section>`).join('')}</div>`};
 V.rec=()=>`<div class="ph"><div><h1>Recursos</h1><p>Cómo funciona este espacio y reglas que cuidamos todos.</p></div></div>
  <div class="grid g2">${box('Cómo usar el Cerebro',`<ol class="step"><li><b>Hoy</b> te muestra tus tareas, tus herramientas y lo que viene.</li><li>Cuando te llega una tarea nueva, marca <b>Recibido</b>. Así ${esc(ADM())} sabe que la viste.</li><li>Muévela a <b>Empezar</b> cuando la tomes y a <b>Listo</b> cuando cumpla su «Listo cuando…».</li><li>Si una fecha no te da, cámbiala con <b>Editar</b> y avísale a ${esc(ADM())}.</li><li>Las reuniones y eventos van en <b>Calendario</b>.</li><li>Entras con tu usuario de Repers Academy. Si cambias tu contraseña, hazlo allá.</li></ol>`)}
@@ -391,7 +391,7 @@ function pintar(){const q=quien();if(!q){nav();return}if(pg==='acc'&&!dueno)pg='
  const kv=pg.startsWith('h-')?pg.slice(2):'',viva=!!VIVAS[kv];$('#vista').hidden=viva;$('#vivas').hidden=!viva;
  if(viva)pintarViva(kv);else $('#vista').innerHTML=(V[pg]||V.hoy)();nav()}
 // ── herramientas vivas (se cargan una vez y quedan abiertas) ──
-const VIVAS={editor:{src:'editor/',t:'Editor de reels',n:'Lo que guardes aquí lo ve el equipo'},libreria:{src:'libreria/',t:'Librería Repers',n:'Toca una pieza para verla y descargarla'},brief:{src:'brief/',t:'Brief de redes',n:'La guía para hacer los reels de Repers'}};
+const VIVAS={editor:{src:'editor/',t:'Editor de reels',n:'Lo que guardes aquí lo ve el equipo'},libreria:{src:'libreria/',t:'Librería Repers',n:'Toca una pieza para verla y descargarla'},brief:{src:'brief/',t:'Brief de redes',n:'La guía para hacer los reels de Repers'},guiones:{src:'guiones/',t:'Guiones de anuncios',n:'La versión oficial se ve en vivo; cada uno puede hacer la suya'}};
 function pintarViva(k){const box=$('#vivas');let w=box.querySelector(`[data-k="${k}"]`);
  if(!w){w=document.createElement('div');w.dataset.k=k;w.className='viva';
   w.innerHTML=`<div class="vbar"><b>${esc(VIVAS[k].t)}</b><span>${esc(VIVAS[k].n||'')}</span><a href="${esc(VIVAS[k].src)}" target="_blank" rel="noopener">Abrir aparte ${ic('ext')}</a></div>`;
@@ -400,7 +400,7 @@ function pintarViva(k){const box=$('#vivas');let w=box.querySelector(`[data-k="$
 function ajustarViva(){const box=$('#vivas');if(box.hidden)return;const f=box.querySelector(':scope>[data-k]:not([hidden]) iframe');if(!f)return;
  const bn=$('#bnav'),abajo=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;f.style.height=Math.max(360,innerHeight-f.getBoundingClientRect().top-abajo)+'px'}
 addEventListener('resize',ajustarViva);
-V['h-editor']=()=>'';V['h-libreria']=()=>'';V['h-brief']=()=>'';
+V['h-editor']=()=>'';V['h-libreria']=()=>'';V['h-brief']=()=>'';V['h-guiones']=()=>'';
 // ── avisos ──
 function avisos(){const a=[];if(mirando())a.push(['i',`👀 Estás mirando como <b>${esc(P[ver]?.nom||'')}</b>: es solo para mirar. <button class="lnk" data-vc="${esc(yo)}">Volver a mi vista</button>`]);if(soloLectura)a.push(['w','Puedes ver todo, pero no guardar cambios. Avísale a '+esc(ADM())+'.']);
  if(perfil&&!cargado.t&&cargado.lento)a.push(['w','Todavía no se pueden traer las tareas. Si sigue así, recarga la página en un rato.']);

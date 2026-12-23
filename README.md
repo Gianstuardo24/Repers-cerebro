@@ -46,6 +46,13 @@ Es el editor v3 que estaba en Claude, con un puente (`editor/puente.js`) que ree
 - «✍️ Texto del post»: con la IA activa, escribe el texto para publicar el reel en español e inglés, con la voz del brief.
 - Usa las mismas bibliotecas, fuentes y emojis de `editor/`; guarda su borrador aparte en el navegador.
 
+## Guiones de anuncios (`guiones/`)
+
+- Se abren dentro del Cerebro (Herramientas) o aparte, con la misma cuenta. Ventana **Edición** (elegir, editar, crear y ordenar frases) y ventana **Escenas** (qué se ve, qué se dice y cómo se dice).
+- Contenido base en `guiones_videos` (lo cambia el administrador) y lo elegido en `guiones_versiones` (ver `supabase/migraciones/004_guiones.sql`). En el código no hay ninguna frase.
+- **Versión oficial**: la edita el administrador y el equipo la ve en vivo. **Versión propia**: cada integrante hace la suya; es privada hasta que la presenta. Las frases de las versiones presentadas aparecen como «Idea de…», y el administrador puede usar una versión completa como oficial y volver a la anterior.
+- «Traer desde Claude» (solo administrador) pega lo que copia el botón «Copiar todo para el Cerebro» de la página de guiones en Claude.
+
 ## Librería y brief (`libreria/`, `brief/`)
 
 - Se abren dentro del Cerebro (Herramientas) o aparte, con la misma cuenta.

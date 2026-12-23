@@ -19,12 +19,20 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Propuestas: lista, votos, estado y nota | Supabase, tabla `equipo_propuestas` (`supabase/migraciones/005_propuestas.sql`) |
 | Propuestas: imágenes | Supabase Storage, depósito privado `propuestas` (links temporales de 6 h, solo con sesión) |
 | Lista para cotizar: fotos | Mismo depósito privado, carpeta `cotizar/` (columna `imagen` de `equipo_cotizar`) |
+| Lista para cotizar: entrega, contacto, próximo paso, pago, responsable y link | Tabla `equipo_cotizar` (`supabase/migraciones/007_cotizar_ficha.sql`) |
 
 - **Nada del equipo está escrito en el código**: nombres, cargos, herramientas, pasos de accesos y el catálogo de tomas salen de la base o de R2, y solo se ven con sesión iniciada.
 - **Seguridad por filas**: solo los integrantes de la Academy ven y editan; borrar tareas, fechas o ítems es solo del administrador; los ajustes del equipo los cambia solo el administrador. En el editor, cada reel o hook lo borra quien lo hizo o el administrador.
 - La clave pública (anon) de `js/config.js` puede ir en el código: sin sesión no se lee nada.
 - Los cambios se ven en vivo para todo el equipo (Supabase Realtime) y la página se actualiza al volver a ella.
 - La librería de videos y el brief todavía se abren en Claude.
+
+## Lista para cotizar (Herramientas)
+
+- Dos vistas: **Tabla y ficha** (la de siempre) y **Fotos**. Cada uno ve la última que eligió en su navegador.
+- En la tabla, cada ítem trae foto, total, estado y pago, entrega y próximo paso; al tocar uno se abre su ficha al lado (en el celular, arriba) con proveedor, contacto, responsable y link de la tienda.
+- El total no suma lo que no tiene precio, las opciones, lo pendiente ni lo que ya tenemos. «Copiar lo que falta cotizar» junta lo que está en Falta precio, Por confirmar o Por agregar.
+- Las fotos de lo impreso son los borradores del diseño; el resto, fotos de la tienda o de referencia.
 
 ## Propuestas (sección del menú)
 

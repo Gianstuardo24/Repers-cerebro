@@ -213,6 +213,13 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .pprod li img,.pprod li i{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--hov);display:block}
 .pprod li small{display:block;color:var(--mut);font-size:12px}
 .pcard .ka{display:flex;gap:6px;justify-content:flex-end;margin-top:auto}
+.rcd{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}.rcf{display:block;aspect-ratio:1400/487;background:var(--hov)}.rcf img{display:block;width:100%;height:100%;object-fit:cover}
+.rcb{padding:18px 20px 20px}.rcb h2{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.2}.rcb p{margin:8px 0 0;color:var(--mut);max-width:68ch;font-size:15px}.rca{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:16px}.rca .btn{min-height:46px;padding:10px 20px;font-size:15px;font-weight:600}.rca span{color:var(--mut);font-size:13.5px}
+.rch{margin:26px 0 12px;font-size:19px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.rch small{font:500 13.5px Inter,sans-serif;color:var(--mut);letter-spacing:0}
+.rcg{columns:2 380px;column-gap:14px}.rco{break-inside:avoid;margin-bottom:14px;padding:14px 16px 16px}.rch3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rch3 h3{margin:0;font-size:17px}
+.rcv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}.rcv .chip{font-size:13px;padding:3px 9px;font-weight:600}.rcv .av+.chip{margin-left:8px}
+.rcq{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px}.rcq>span{flex-basis:100%;color:var(--mut);font-size:13.5px}.rcq b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:4px 6px 4px 10px;font-weight:600}.rcq i{display:inline-flex;gap:2px;font-style:normal;color:var(--mut)}
+.rcc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;margin-top:14px}.rcc b{font-size:14px}.rcc small{color:var(--mut);font-size:13px}.rcc p{margin:2px 0 0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .pzoom{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:16px;background:rgba(8,10,16,.82);cursor:zoom-out}
 .pzoom img{max-width:min(94vw,900px);max-height:84vh;border-radius:12px;background:#fff}.pzoom b{display:block;color:#fff;text-align:center;margin-top:10px;font:600 16px "Space Grotesk",sans-serif}
 @media(max-width:860px){.top{flex-wrap:wrap}.top .vc{order:5;flex-basis:100%;overflow-x:auto;white-space:nowrap}.top .find{flex:1;min-width:0}.top .find span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
@@ -331,7 +338,9 @@ const difD=(a,b)=>Math.round((ddt(a)-ddt(b))/864e5);
 const sumD=(x,n)=>{const d=ddt(x);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let sb=null,perfil=null,dueno=false,soloLectura=false,PERF=[],COT=[],ADMK='tao',cotF='Todos',abiertaC=null,confC=null,cotSel=null,cotV=(()=>{try{return localStorage.getItem('cerebro.cotV')==='fotos'?'fotos':'tabla'}catch{return 'tabla'}})();
 let ACT=[],PRES=[],tPing=0,kbC='hacer';const TEL=matchMedia('(max-width:860px)');
-let PROP=[],propF='Todos',abiertaP=null,confP=null;const PURL={};let purlT=0;
+let PROP=[],propF='Todos',abiertaP=null,confP=null;
+// el recorrido de la app: qué versión se muestra y qué lista de propuestas ya se cerró (sigue guardada en la base)
+const REC={id:'app-1',v:'a1-dce4eb0c5ee313585018b437'},CERRADA='Productos con Reper';let OPI=[],PORT=null,portP=null;const PURL={};let purlT=0;
 let yo=null,ver=null,pg='hoy',kbF='todos',T=[],F=[],MIEM={},CFG={},ACC={},cargado={t:false},abiertaId=null,confirmar=null;
 const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const quien=()=>ver||yo;
@@ -345,7 +354,7 @@ const ADM=()=>P[ADMK]?.nom||'el administrador';
 // ── navegación ──
 const SECS=[['hoy','Hoy','hoy'],['tar','Tareas','tar'],['cal','Calendario','cal'],['equipo','Equipo','eq'],['her','Herramientas','her'],['prop','Propuestas','prop'],['rec','Recursos','rec']];
 function nav(){const mias=T.filter(t=>t.who===quien()&&abierta(t)),nuevas=mias.filter(t=>t.est==='hacer'&&!t.vista).length;
- const it=([k,n,i])=>`<button class="nv ${pg===k?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&mias.length?`<span class="k ${nuevas?'n':''}">${nuevas||mias.length}</span>`:''}${k==='prop'&&porVotar()?`<span class="k n" title="Te faltan por votar">${porVotar()}</span>`:''}</button>`;
+ const it=([k,n,i])=>`<button class="nv ${pg===k?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&mias.length?`<span class="k ${nuevas?'n':''}">${nuevas||mias.length}</span>`:''}${k==='prop'&&porVotar()?`<span class="k n" title="Te falta opinar">${porVotar()}</span>`:''}</button>`;
  const hs=TOOLS.filter(x=>x.tipo==='interna'&&x.para.includes(quien()));$('#nav').innerHTML=SECS.map(it).join('')+(hs.length?`<div class="lbl">Tus herramientas</div>`+hs.map(x=>it(['h-'+x.k,x.c,x.ic])).join(''):'')+(dueno?`<div class="lbl">Solo tú</div>`+it(['acc','Accesos','key']):'');
  const ab=['hoy','tar','cal','her'],pend=porVotar(),enMenu=!ab.includes(pg)&&!pg.startsWith('h-');
  $('#bnav').innerHTML=ab.map(k=>SECS.find(x=>x[0]===k)).map(([k,n,i])=>`<button class="${pg===k||(k==='her'&&pg.startsWith('h-'))?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&nuevas?`<em>${nuevas}</em>`:''}</button>`).join('')+`<button class="${enMenu?'on':''}" data-menu="1" aria-haspopup="dialog">${ic('menu')}Menú${pend?`<em>${pend}</em>`:''}</button>`;
@@ -523,7 +532,8 @@ V['h-cotizar']=()=>{const est=[...new Set(COT.map(x=>x.estado))];if(cotF!=='Todo
 const EST_P=['Propuesta','Me gusta','Elegido','Descartado'],TC_P=1020;
 const usdP=v=>v==null?'—':'US$'+(Math.round(+v*1000)/1000).toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:3});
 const miVoto=x=>perfil?(x.votos||{})[perfil.id]:null;
-const porVotar=()=>perfil?PROP.filter(x=>x.estado!=='Descartado'&&!miVoto(x)).length:0;
+const misOpi=()=>perfil?OPI.filter(o=>o.usuario===perfil.id):[],faltaRec=()=>!!perfil&&cargado.t&&!misOpi().length;
+const porVotar=()=>perfil?PROP.filter(x=>x.estado!=='Descartado'&&!miVoto(x)).length+(faltaRec()?1:0):0;
 const urlP=k=>k?PURL[k]||'':'';
 function votantes(x,v){return Object.entries(x.votos||{}).filter(([,w])=>w===v).map(([id])=>persId(id)).filter(Boolean)}
 function pCard(x){const si=votantes(x,'si'),no=votantes(x,'no'),mv=miVoto(x),pr=Array.isArray(x.productos)?x.productos:[],img=urlP(x.imagen);
@@ -537,12 +547,27 @@ function pCard(x){const si=votantes(x,'si'),no=votantes(x,'no'),mv=miVoto(x),pr=
  ${x.nota?`<div class="ccnota">${notaHTML(x.nota)}</div>`:''}
  ${pr.length?`<details class="pprod"><summary>${pr.length} ${pr.length===1?'producto del proveedor':'productos del proveedor'}</summary><ul>${pr.map(q=>`<li>${urlP(q.foto)?`<img src="${esc(urlP(q.foto))}" alt="" loading="lazy">`:'<i></i>'}<div><b>${q.num?'#'+esc(String(q.num))+' · ':''}${esc(q.nombre||'')}</b><small>${usdP(q.usd)} c/u${q.desde!=null&&+q.desde<+q.usd?' · desde '+usdP(q.desde):''} · mínimo ${esc(q.moq||'—')}</small>${q.url&&/^https:\/\//.test(q.url)?`<a class="lnk" href="${esc(q.url)}" target="_blank" rel="noopener">Ver en el proveedor ↗</a>`:''}</div></li>`).join('')}</ul></details>`:''}
  ${puedeEscribir()?`<div class="ka"><button class="mini" data-pedit="${esc(x.id)}">Estado o nota</button></div>`:''}</div></article>`}
-V.prop=()=>{const est=EST_P.filter(e=>PROP.some(x=>x.estado===e));if(propF!=='Todos'&&!est.includes(propF))propF='Todos';
- const vis=PROP.filter(x=>propF==='Todos'||x.estado===propF),listas=[...new Set(vis.map(x=>x.lista))],faltan=porVotar(),eleg=PROP.filter(x=>x.estado==='Elegido').length;
- return `<div class="ph"><div><h1>Propuestas</h1><p>Ideas para decidir entre todos. Vota 👍 o 👎, cambia el estado o deja una nota: lo ve todo el equipo.</p></div></div>
- <div class="ckpi"><section class="box hero"><div class="big">${PROP.length}</div><div><b>${PROP.length===1?'propuesta':'propuestas'} en la lista</b><p>${faltan?`Te ${faltan===1?'falta 1 por votar':'faltan '+faltan+' por votar'}`:'Ya votaste todas'} · ${eleg} ${eleg===1?'elegida':'elegidas'} · precios en dólares, en China, sin envío ni aduana</p></div></section></div>
+function listasP(){if(!PROP.length)return '';const est=EST_P.filter(e=>PROP.some(x=>x.estado===e));if(propF!=='Todos'&&!est.includes(propF))propF='Todos';
+ const vis=PROP.filter(x=>propF==='Todos'||x.estado===propF),listas=[...new Set(vis.map(x=>x.lista))],faltan=PROP.filter(x=>x.estado!=='Descartado'&&!miVoto(x)).length,eleg=PROP.filter(x=>x.estado==='Elegido').length;
+ return `<h2 class="rch">Para votar</h2><div class="ckpi"><section class="box hero"><div class="big">${PROP.length}</div><div><b>${PROP.length===1?'propuesta':'propuestas'} en la lista</b><p>${faltan?`Te ${faltan===1?'falta 1 por votar':'faltan '+faltan+' por votar'}`:'Ya votaste todas'} · ${eleg} ${eleg===1?'elegida':'elegidas'} · precios en dólares, en China, sin envío ni aduana</p></div></section></div>
  <div class="kbar"><div class="fl">${['Todos',...est].map(e=>`<button data-pf="${esc(e)}" class="${propF===e?'on':''}">${esc(e)} · ${e==='Todos'?PROP.length:PROP.filter(x=>x.estado===e).length}</button>`).join('')}</div></div>
- ${!cargado.p?vacio('Cargando las propuestas…'):listas.map(l=>`<h3 class="ccat">${esc(l)} <small>${vis.filter(x=>x.lista===l).length}</small></h3><div class="pgr">${vis.filter(x=>x.lista===l).map(pCard).join('')}</div>`).join('')||vacio(PROP.length?'Nada con ese estado.':'Todavía no hay propuestas.')}`};
+ ${listas.map(l=>`<h3 class="ccat">${esc(l)} <small>${vis.filter(x=>x.lista===l).length}</small></h3><div class="pgr">${vis.filter(x=>x.lista===l).map(pCard).join('')}</div>`).join('')||vacio(PROP.length?'Nada con ese estado.':'Todavía no hay propuestas.')}`};
+const nomOpi=id=>{const k=persId(id);return k?P[k].nom:PERF.find(p=>p.id===id)?.nombre||'Alguien'},avOpi=id=>{const k=persId(id);return k?avatar(k,'s'):''};
+const linkRec=h=>`recorrido/${mirando()?'?mirar=1':''}${h?'#'+h:''}`;
+const VOTO_C={si:'o',falta:'nw',no:'v'};
+// lo que opina el equipo, parada por parada
+function opinionesHtml(p){const por={};for(const o of OPI){const k=o.paso.split('.')[0];(por[k]??=[]).push(o)}
+ const H=p.paradas.filter(x=>por[x.id]).map(x=>{const L=por[x.id],v=L.filter(o=>o.tipo==='voto'&&o.paso===x.id),c=L.filter(o=>o.tipo==='comentario');
+  const gr=(filas)=>{const g={};for(const o of filas)(g[o.valor]??=[]).push(o.usuario);return Object.entries(g).sort((a,b)=>b[1].length-a[1].length)};
+  const enc=[...new Set(L.filter(o=>o.tipo==='voto'&&o.paso!==x.id).map(o=>o.paso))].map(pa=>{const q=pa.split('.').slice(1),d=x.enc.find(e=>e.id===q[0]);return `<div class="rcq"><span>${esc(q[0]==='nombre'?`Nombre para el ${(p.mas[q[1]]||q[1]||'').toLowerCase()}`:d?.q||q.join(' '))}</span>${gr(L.filter(o=>o.paso===pa)).map(([k,us])=>`<b>${esc(k)}<i>${us.map(avOpi).join('')||us.length}</i></b>`).join('')}</div>`}).join('');
+  return `<section class="box rco"><div class="rch3"><h3>${esc(x.n)}</h3><a class="lnk" href="${linkRec(x.id)}">Ver esta parada</a></div>${v.length?`<div class="rcv">${p.votos.map(([k,t])=>{const us=v.filter(o=>o.valor===k).map(o=>o.usuario);return us.length?`<span class="chip ${VOTO_C[k]||''}">${esc(t)}</span>${us.map(avOpi).join('')}`:''}).join('')}</div>`:''}${enc}${c.map(o=>`<div class="rcc">${avOpi(o.usuario)}<div><b>${esc(nomOpi(o.usuario))}</b> <small>${o.tema?'sobre '+esc(o.tema)+', ':''}${haceT(Date.parse(o.creado))}</small><p>${esc(o.texto)}</p></div></div>`).join('')}</section>`}).join('');
+ return H?`<div class="rcg">${H}</div>`:vacio('Todavía nadie opina. Cuando alguien vote o comente, aparece aquí.')}
+V.prop=()=>{cargarPortada();const p=PORT,he=new Set(misOpi().map(o=>o.paso.split('.')[0])).size,gente=new Set(OPI.map(o=>o.usuario)).size,nc=OPI.filter(o=>o.tipo==='comentario').length;
+ return `<div class="ph"><div><h1>Propuestas</h1><p>Cómo cambiaría la app. Recórrela, pruébala y deja tu opinión en cada parada.</p></div></div>
+ <section class="box rcd"><a class="rcf" href="${linkRec()}" tabindex="-1" aria-hidden="true">${p?.foto?`<img src="${p.foto}" alt="">`:''}</a>
+  <div class="rcb"><h2>${p?esc(p.t):'Cargando la propuesta…'}</h2>${p?`<p>${esc(p.d)}</p>`:''}<div class="rca"><a class="btn p" href="${linkRec()}">${he?'Seguir el recorrido':'Empezar el recorrido'}</a>${p?`<span>${p.paradas.length} paradas, cerca de ${p.min} minutos.${he?` Ya opinaste en ${he}.`:` La primera vez baja unos ${p.mb} MB: mejor con wifi.`}</span>`:''}</div></div></section>
+ ${p?`<h2 class="rch">Lo que opina el equipo${OPI.length?`<small>${gente===1?'1 persona':gente+' personas'}, ${nc===1?'1 comentario':nc+' comentarios'}</small>`:''}</h2>${opinionesHtml(p)}`:''}
+ ${listasP()}`};
 async function votarP(id,v){const x=PROP.find(p=>p.id===id);if(!x)return;const nuevo=miVoto(x)===v?null:v;
  if(await escribir(()=>sb.rpc('equipo_propuesta_votar',{p_id:id,p_voto:nuevo}),nuevo?(nuevo==='si'?'Votaste 👍':'Votaste 👎'):'Quitaste tu voto'))ping(true)}
 function abrirP(id){const x=PROP.find(p=>p.id===id);if(!x)return;abiertaP=id;confP=null;
@@ -557,7 +582,7 @@ $('#pCancel').addEventListener('click',()=>cerrarCapas());
 $('#pBorrar').addEventListener('click',async()=>{if(!confP){confP=true;$('#pBorrar').textContent='Toca otra vez para borrar';return}
  if(await escribir(()=>sb.from('equipo_propuestas').delete().eq('id',abiertaP),'Propuesta borrada'))cerrarCapas()});
 // en Hoy, un aviso que lleva a Propuestas
-{const hoyBase=V.hoy;V.hoy=()=>{const n=porVotar();return (n?`<button class="aviso i" data-pg="prop" style="width:100%;margin:0 0 14px;cursor:pointer;text-align:left;color:var(--ink)">${ic('prop')}<span><b>Propuestas:</b> te ${n===1?'falta 1':'faltan '+n} por votar. Toca para verlas →</span></button>`:'')+hoyBase()}}
+{const hoyBase=V.hoy;V.hoy=()=>{const n=porVotar(),rec=faltaRec();return (n?`<button class="aviso i" data-pg="prop" style="width:100%;margin:0 0 14px;cursor:pointer;text-align:left;color:var(--ink)">${ic('prop')}<span><b>Propuestas:</b> ${rec?'recorre la app que viene y deja tu opinión.':`te ${n===1?'falta 1':'faltan '+n} por votar.`}</span></button>`:'')+hoyBase()}}
 {const h0=V.hoy;V.hoy=()=>(ESAPP||mirando()||LS.get('cerebro.instno')?'':`<div class="inst"><img src="img/app-192.png?v=2" alt=""><div><b>Pon el Cerebro en tu teléfono</b><span>Con su ícono, para entrar de un toque</span></div><button class="btn" data-inst="1">Cómo</button><button class="x" data-instno="1" aria-label="No mostrar más">×</button></div>`)+h0()}
 function abrirC(id){const x=id?COT.find(c=>c.id===id):null;abiertaC=id||null;confC=null;
  $('#dlgCT').textContent=x?'Editar ítem':'Agregar ítem';$('#cE').innerHTML=EST_C.map(e=>`<option>${esc(e)}</option>`).join('');
@@ -696,7 +721,9 @@ async function entrar(id,clave){id=(id||'').trim().toLowerCase();if(!id||!clave)
  const {error}=await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});if(error)throw new Error('No se pudo abrir la sesión. Intenta de nuevo.')}
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lOk');if(!b)return;const err=$('#lErr');err.textContent='';b.disabled=true;b.textContent='Entrando…';
  try{await entrar($('#lU').value,$('#lC').value);await iniciar()}catch(x){err.textContent=x.message||'No se pudo entrar.';b.disabled=false;b.textContent='Entrar'}});
-async function salir(){borrarCopia();try{await sb.auth.signOut()}catch{}perfil=null;yo=null;ver=null;T=[];F=[];COT=[];PROP=[];location.hash='';mostrarLogin()}
+// lo que el recorrido guardó en este equipo también se borra al salir
+const borrarRecorrido=()=>{try{caches.keys().then(ks=>ks.filter(k=>k.startsWith('recorrido-')).forEach(k=>caches.delete(k))).catch(()=>{})}catch{}};
+async function salir(){borrarCopia();borrarRecorrido();try{await sb.auth.signOut()}catch{}perfil=null;yo=null;ver=null;T=[];F=[];COT=[];PROP=[];OPI=[];PORT=portP=null;location.hash='';mostrarLogin()}
 const persDe=u=>Object.keys(P).find(k=>P[k].usuario===u)||null;
 
 // ── datos (Supabase, en vivo para todo el equipo) ──
@@ -713,20 +740,23 @@ async function cargarCot(){const {data,error}=await sb.from('equipo_cotizar').se
 async function firmarFotos(rs){if(Date.now()-purlT>5*3600e3){for(const k in PURL)delete PURL[k];purlT=Date.now()}
  const faltan=[...new Set(rs.filter(Boolean))].filter(r=>!PURL[r]);if(!faltan.length)return;
  try{const {data:u,error:e2}=await sb.storage.from('propuestas').createSignedUrls(faltan,21600);if(e2)throw e2;for(const x of u||[])if(x.signedUrl)PURL[x.path]=x.signedUrl}catch(e){console.error(e)}}
-async function cargarProp(){const {data,error}=await sb.from('equipo_propuestas').select('*').order('lista').order('orden').order('titulo');if(error)throw error;PROP=data||[];cargado.p=true;
+async function cargarOpi(){const {data,error}=await sb.from('equipo_opiniones').select('*').eq('recorrido',REC.id).order('creado');if(error)throw error;OPI=data||[]}
+// la portada (textos y foto) también es privada: baja con la sesión, y solo al abrir Propuestas
+function cargarPortada(){if(PORT||!sb||!perfil)return;portP??=(async()=>{const {data,error}=await sb.storage.from('recorrido').download(REC.v+'/portada.json.gz');if(error)throw error;PORT=await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).json();if(pg==='prop')pintar()})().catch(e=>{console.error(e);setTimeout(()=>{portP=null},4000)})}
+async function cargarProp(){const {data,error}=await sb.from('equipo_propuestas').select('*').neq('lista',CERRADA).order('lista').order('orden').order('titulo');if(error)throw error;PROP=data||[];cargado.p=true;
  const rutas=[...new Set(PROP.flatMap(x=>[x.imagen,...(Array.isArray(x.productos)?x.productos.map(q=>q.foto):[])]).filter(Boolean))];
  await firmarFotos(rutas)}
 // copia de lo último que se vio, solo en este equipo: hace que abra al tiro. Se borra al salir de la cuenta.
 let AJ=[],sinRed=0;const COPIA='cerebro.copia';
-function guardarCopia(){if(perfil)LS.set(COPIA,JSON.stringify({id:perfil.id,perfil,PERF,AJ,T,F,COT,PROP,en:Date.now()}))}
-function usarCopia(id){try{const c=JSON.parse(LS.get(COPIA)||'null');if(!c||(id&&c.id!==id)||c.perfil.clave_temporal)return 0;perfil=c.perfil;dueno=perfil.rol==='admin';PERF=c.PERF;AJ=c.AJ;aplicarAjustes();yo=persDe(perfil.usuario);if(!yo){perfil=null;return 0}T=c.T;F=c.F;COT=c.COT;PROP=c.PROP;cargado.t=cargado.c=cargado.p=true;ocultarLogin();pintar();return c.en}catch(e){console.error(e);perfil=null;yo=null;return 0}}
+function guardarCopia(){if(perfil)LS.set(COPIA,JSON.stringify({id:perfil.id,perfil,PERF,AJ,T,F,COT,PROP,OPI,en:Date.now()}))}
+function usarCopia(id){try{const c=JSON.parse(LS.get(COPIA)||'null');if(!c||(id&&c.id!==id)||c.perfil.clave_temporal)return 0;perfil=c.perfil;dueno=perfil.rol==='admin';PERF=c.PERF;AJ=c.AJ;aplicarAjustes();yo=persDe(perfil.usuario);if(!yo){perfil=null;return 0}T=c.T;F=c.F;COT=c.COT;PROP=c.PROP.filter(x=>x.lista!==CERRADA);OPI=c.OPI||[];cargado.t=cargado.c=cargado.p=true;ocultarLogin();pintar();return c.en}catch(e){console.error(e);perfil=null;yo=null;return 0}}
 const borrarCopia=()=>{try{localStorage.removeItem(COPIA)}catch{}};
 let tRec=null,cargando=false,canal=null;
 function recargar(){if(!perfil)return;clearTimeout(tRec);tRec=setTimeout(async()=>{if(cargando){recargar();return}cargando=true;
- try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp()]);sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar()}
+ try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi()]);sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar()}
  catch(e){console.error(e);if(/JWT|token|session/i.test(String(e?.message||'')))mostrarLogin('Tu sesión venció: vuelve a entrar.');else if(!navigator.onLine){sinRed=sinRed||Date.now();avisos()}}finally{cargando=false}},250)}
 addEventListener('online',()=>recargar());
-function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar','equipo_propuestas'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());if(dueno)canal.on('postgres_changes',{event:'INSERT',schema:'public',table:'equipo_actividad'},()=>cargarActividad());canal.subscribe()}
+function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar','equipo_propuestas','equipo_opiniones'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());if(dueno)canal.on('postgres_changes',{event:'INSERT',schema:'public',table:'equipo_actividad'},()=>cargarActividad());canal.subscribe()}
 async function iniciar(){const {data,error:es}=await sb.auth.getSession();if(!data.session){if((es||!navigator.onLine)&&(sinRed=usarCopia())){avisos();return}borrarCopia();mostrarLogin();return}
  const en=usarCopia(data.session.user.id);
  const {data:p,error}=await sb.from('academia_perfiles').select('id,usuario,nombre,rol,clave_temporal').eq('id',data.session.user.id).maybeSingle();
@@ -737,7 +767,7 @@ async function iniciar(){const {data,error:es}=await sb.auth.getSession();if(!da
  let tm=setTimeout(()=>{cargado.lento=true;avisos()},10000);
  try{await cargarPerfiles();await cargarAjustes();yo=persDe(p.usuario);
   if(!yo){mostrarAviso('Falta tu ficha',`Tu cuenta (@${esc(p.usuario)}) todavía no está en el equipo del Cerebro. Pídele a ${esc(ADM())} que te agregue.`);return}
-  ocultarLogin();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp()])}
+  ocultarLogin();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi()])}
  catch(e){console.error(e);if(en){sinRed=en;avisos();return}mostrarLogin('No se pudo conectar. Revisa tu internet y vuelve a intentar.');return}finally{clearTimeout(tm)}
  sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar();suscribir();ping(true);if(dueno)cargarActividad()}
 addEventListener('focus',()=>recargar());document.addEventListener('visibilitychange',()=>{if(!document.hidden)recargar()});setInterval(()=>{if(!document.hidden)recargar()},120000);

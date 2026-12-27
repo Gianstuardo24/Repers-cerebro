@@ -18,6 +18,8 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Editor de reels: IA | Supabase, función `editor-ia` (código en `supabase/funciones/`), con tope |
 | Propuestas: lista, votos, estado y nota | Supabase, tabla `equipo_propuestas` (`supabase/migraciones/005_propuestas.sql`) |
 | Propuestas: imágenes | Supabase Storage, depósito privado `propuestas` (links temporales de 6 h, solo con sesión) |
+| Propuestas: recorrido de la app | Supabase Storage, depósito privado `recorrido`; aquí solo está el código que lo abre (`recorrido/`) |
+| Propuestas: comentarios y votos del recorrido | Supabase, tabla `equipo_opiniones` (`supabase/migraciones/008_opiniones_recorrido.sql`) |
 | Lista para cotizar: fotos | Mismo depósito privado, carpeta `cotizar/` (columna `imagen` de `equipo_cotizar`) |
 | Lista para cotizar: entrega, contacto, próximo paso, pago, responsable y link | Tabla `equipo_cotizar` (`supabase/migraciones/007_cotizar_ficha.sql`) |
 
@@ -36,10 +38,15 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 
 ## Propuestas (sección del menú)
 
-- Una lista más, como la lista para cotizar: cada tarjeta trae imagen, detalle, precio, pedido mínimo, los productos que cubre (con su link) y una nota.
-- Cada integrante vota 👍 o 👎 (función `equipo_propuesta_votar`: cada uno cambia solo su voto) y cualquiera cambia el estado: Propuesta, Me gusta, Elegido o Descartado. Borrar es solo del administrador.
-- Las imágenes están en el depósito privado `propuestas` de Supabase Storage; la página pide links temporales con la sesión. En el código no hay ninguna imagen ni dato de las propuestas.
-- En **Hoy** aparece un aviso con las que te faltan por votar (en el celular, Propuestas no está en el menú de abajo).
+Desde el 27-dic-2026 muestra **el recorrido de la app**: la portada, un botón para recorrerla y lo que opina el equipo, parada por parada.
+
+- **El recorrido** (`recorrido/`) se abre a pantalla completa, en el mismo Cerebro y con la misma cuenta. `recorrido/abre.js` revisa la sesión, baja los archivos privados y los guarda en ese equipo para no volver a bajarlos; se borran al salir de la cuenta. En este repositorio no hay ningún texto, imagen ni modelo de las propuestas.
+- **Comentarios y votos:** tabla `equipo_opiniones`. Un voto por persona en cada pregunta y los comentarios que quiera. Los ve todo el equipo en vivo; cada uno borra lo suyo y el administrador, cualquiera.
+- **«Ver como»** abre el recorrido solo para mirar: no deja votar ni comentar.
+- En **Hoy** y en el menú aparece un aviso a quien todavía no opina.
+- **Para cambiar el recorrido:** subir los archivos a una carpeta nueva del depósito `recorrido` y poner su nombre en `VERSION` (`recorrido/abre.js`) y en `REC.v` (`index.html`). Las opiniones siguen, porque van con `REC.id`.
+
+Las listas para votar (tarjetas con imagen, precio, 👍 y 👎) siguen funcionando para lo que venga: tabla `equipo_propuestas` y función `equipo_propuesta_votar`. La lista «Productos con Reper» (15 propuestas) ya se cerró: está guardada en la base y no se muestra (`CERRADA` en `index.html`).
 
 ## Editor de reels (`editor/`)
 

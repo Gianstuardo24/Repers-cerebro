@@ -3,7 +3,7 @@
 <title>Cerebro Repers</title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1E5FE0">
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-180.png?v=2">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cerebro">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -376,7 +376,7 @@ const PASOS={ios:['Abre esta página en <b>Safari</b>.','Toca <b>Compartir</b> (
  android:['Abre esta página en <b>Chrome</b>.','Toca los tres puntos <b>⋮</b> de arriba a la derecha.','Elige <b>Agregar a la pantalla principal</b> y luego <b>Instalar</b>.'],
  mac:['En el menú de arriba, abre <b>Archivo</b>.','Elige <b>Agregar al Dock</b>.','Toca <b>Agregar</b>: queda como una app más del Mac.'],
  pc:['Mira el final de la barra de la dirección: hay un ícono de pantalla con una flecha.','Tócalo y elige <b>Instalar</b>.','Si no aparece, abre los tres puntos <b>⋮</b> → <b>Enviar, guardar y compartir</b> → <b>Instalar página como app</b>.']};
-function abrirInst(){cerrarMenu();const d=$('#dlgI');d.innerHTML=`<div class="apr"><img src="img/app-192.png" alt=""><div><h2 id="dlgIT" style="margin:0">Cerebro como app</h2><span style="color:var(--mut)">Se abre desde su ícono, a pantalla completa</span></div></div>${instEv?'':`<ol class="step">${PASOS[DISP].map(x=>`<li>${x}</li>`).join('')}</ol>`}<div class="nota" style="font-size:14px">La primera vez puede pedirte tu usuario y contraseña. Después queda abierta.</div><div class="acts" style="margin-top:14px"><button type="button" class="btn" data-cerrar="1">${instEv?'Ahora no':'Entendido'}</button>${instEv?'<button type="button" class="btn p" data-instya="1">Instalar</button>':''}</div>`;$('#ov').hidden=false;d.hidden=false}
+function abrirInst(){cerrarMenu();const d=$('#dlgI');d.innerHTML=`<div class="apr"><img src="img/app-192.png?v=2" alt=""><div><h2 id="dlgIT" style="margin:0">Cerebro como app</h2><span style="color:var(--mut)">Se abre desde su ícono, a pantalla completa</span></div></div>${instEv?'':`<ol class="step">${PASOS[DISP].map(x=>`<li>${x}</li>`).join('')}</ol>`}<div class="nota" style="font-size:14px">La primera vez puede pedirte tu usuario y contraseña. Después queda abierta.</div><div class="acts" style="margin-top:14px"><button type="button" class="btn" data-cerrar="1">${instEv?'Ahora no':'Entendido'}</button>${instEv?'<button type="button" class="btn p" data-instya="1">Instalar</button>':''}</div>`;$('#ov').hidden=false;d.hidden=false}
 function ir(k,atras){const antes=pg;pg=k;pintar();ping();window.scrollTo({top:0});document.body.classList.remove('bajando');try{if(!atras)history[antes===k?'replaceState':'pushState'](null,'','#'+k)}catch{}}
 {let y0=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)<8)return;document.body.classList.toggle('bajando',y>y0&&y>80);y0=y},{passive:true})}
 
@@ -558,7 +558,7 @@ $('#pBorrar').addEventListener('click',async()=>{if(!confP){confP=true;$('#pBorr
  if(await escribir(()=>sb.from('equipo_propuestas').delete().eq('id',abiertaP),'Propuesta borrada'))cerrarCapas()});
 // en Hoy, un aviso que lleva a Propuestas
 {const hoyBase=V.hoy;V.hoy=()=>{const n=porVotar();return (n?`<button class="aviso i" data-pg="prop" style="width:100%;margin:0 0 14px;cursor:pointer;text-align:left;color:var(--ink)">${ic('prop')}<span><b>Propuestas:</b> te ${n===1?'falta 1':'faltan '+n} por votar. Toca para verlas →</span></button>`:'')+hoyBase()}}
-{const h0=V.hoy;V.hoy=()=>(ESAPP||mirando()||LS.get('cerebro.instno')?'':`<div class="inst"><img src="img/app-192.png" alt=""><div><b>Pon el Cerebro en tu teléfono</b><span>Con su ícono, para entrar de un toque</span></div><button class="btn" data-inst="1">Cómo</button><button class="x" data-instno="1" aria-label="No mostrar más">×</button></div>`)+h0()}
+{const h0=V.hoy;V.hoy=()=>(ESAPP||mirando()||LS.get('cerebro.instno')?'':`<div class="inst"><img src="img/app-192.png?v=2" alt=""><div><b>Pon el Cerebro en tu teléfono</b><span>Con su ícono, para entrar de un toque</span></div><button class="btn" data-inst="1">Cómo</button><button class="x" data-instno="1" aria-label="No mostrar más">×</button></div>`)+h0()}
 function abrirC(id){const x=id?COT.find(c=>c.id===id):null;abiertaC=id||null;confC=null;
  $('#dlgCT').textContent=x?'Editar ítem':'Agregar ítem';$('#cE').innerHTML=EST_C.map(e=>`<option>${esc(e)}</option>`).join('');
  $('#cKs').innerHTML=[...new Set(COT.map(c=>c.categoria))].map(c=>`<option value="${esc(c)}">`).join('');

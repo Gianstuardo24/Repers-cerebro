@@ -34,7 +34,8 @@
       const llave = `${AQUI}guardado/${VERSION}/${ruta}`;
       let r = caja && await caja.match(llave);
       if (!r) { r = await pide(ruta); if (caja) try { await caja.put(llave, r.clone()); } catch {} }
-      return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/json' } });
+      const b = new Uint8Array(await r.arrayBuffer()), comprimido = b[0] === 0x1f && b[1] === 0x8b;
+      return new Response(comprimido ? new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')) : b, { headers: { 'Content-Type': 'application/json' } });
     };
     // el recorrido pide sus archivos por nombre, como si estuvieran al lado: aquí se cambian por los privados
     window.fetch = (q, o) => {

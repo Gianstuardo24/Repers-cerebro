@@ -742,7 +742,7 @@ async function firmarFotos(rs){if(Date.now()-purlT>5*3600e3){for(const k in PURL
  try{const {data:u,error:e2}=await sb.storage.from('propuestas').createSignedUrls(faltan,21600);if(e2)throw e2;for(const x of u||[])if(x.signedUrl)PURL[x.path]=x.signedUrl}catch(e){console.error(e)}}
 async function cargarOpi(){const {data,error}=await sb.from('equipo_opiniones').select('*').eq('recorrido',REC.id).order('creado');if(error)throw error;OPI=data||[]}
 // la portada (textos y foto) también es privada: baja con la sesión, y solo al abrir Propuestas
-function cargarPortada(){if(PORT||!sb||!perfil)return;portP??=(async()=>{const {data,error}=await sb.storage.from('recorrido').download(REC.v+'/portada.json.gz');if(error)throw error;PORT=await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).json();if(pg==='prop')pintar()})().catch(e=>{console.error(e);setTimeout(()=>{portP=null},4000)})}
+function cargarPortada(){if(PORT||!sb||!perfil)return;portP??=(async()=>{const {data,error}=await sb.storage.from('recorrido').download(REC.v+'/portada.json.gz');if(error)throw error;const b=new Uint8Array(await data.arrayBuffer());PORT=await new Response(b[0]===31&&b[1]===139?new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')):b).json();if(pg==='prop')pintar()})().catch(e=>{console.error(e);setTimeout(()=>{portP=null},4000)})}
 async function cargarProp(){const {data,error}=await sb.from('equipo_propuestas').select('*').neq('lista',CERRADA).order('lista').order('orden').order('titulo');if(error)throw error;PROP=data||[];cargado.p=true;
  const rutas=[...new Set(PROP.flatMap(x=>[x.imagen,...(Array.isArray(x.productos)?x.productos.map(q=>q.foto):[])]).filter(Boolean))];
  await firmarFotos(rutas)}

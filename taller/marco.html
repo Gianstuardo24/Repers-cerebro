@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vista previa</title></head><body>
+<script>
+// Marco aislado del Taller. Se abre siempre con «sandbox» y sin permiso del mismo origen: lo que alguien importa
+// corre aquí adentro y no puede leer la sesión, las tareas ni nada del Cerebro.
+(() => {
+  let ARCH = {}, AQUI = '';
+  const norma = (r) => { const o = []; for (const p of r.split('/')) { if (p === '..') o.pop(); else if (p && p !== '.') o.push(p); } return o.join('/'); };
+  const busca = (ref, desde) => {
+    if (!ref || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref.trim())) return null;
+    let r = ref.trim().split('#')[0].split('?')[0]; try { r = decodeURI(r); } catch {}
+    const base = desde.includes('/') ? desde.slice(0, desde.lastIndexOf('/') + 1) : '';
+    const k = r.startsWith('/') ? norma(r) : norma(base + r);
+    if (ARCH[k]) return k;
+    const n = k.split('/').pop().toLowerCase(), otros = Object.keys(ARCH).filter((x) => x.split('/').pop().toLowerCase() === n);
+    return otros.length === 1 ? otros[0] : null;   // si la carpeta no calza, se busca por nombre
+  };
+  const url = (k) => (ARCH[k].u ??= ARCH[k].url || URL.createObjectURL(ARCH[k].blob));
+  const cssRe = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+  const arreglaCss = (t, desde) => t.replace(cssRe, (m, q, r) => { const k = busca(r, desde); return k ? `url("${url(k)}")` : m; });
+  const texto = async (k) => ARCH[k].blob ? ARCH[k].blob.text() : (await (ARCH[k].real || nativo)(ARCH[k].url)).text();
+  const nativo = window.fetch.bind(window);
+  // algunas páginas guardan cosas en el navegador: aquí se les da una memoria que dura mientras está abierta
+  for (const n of ['localStorage', 'sessionStorage']) {
+    let ok = false; try { ok = !!window[n]; } catch {}
+    if (!ok) { const m = new Map(); const s = { getItem: (k) => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+      try { Object.defineProperty(window, n, { value: s, configurable: true }); } catch {} }
+  }
+  window.fetch = (q, o) => { const r = typeof q === 'string' ? q : q?.url, k = r && busca(r.startsWith(document.baseURI) ? r.slice(document.baseURI.lastIndexOf('/') + 1) : r, AQUI); return k ? nativo(url(k), o) : nativo(q, o); };
+  async function abre(pagina) {
+    AQUI = pagina;
+    const d = new DOMParser().parseFromString(await texto(pagina), 'text/html');
+    d.querySelectorAll('meta[http-equiv="Content-Security-Policy" i],base').forEach((e) => e.remove());
+    for (const l of d.querySelectorAll('link[rel~="stylesheet"][href]')) { const k = busca(l.getAttribute('href'), pagina); if (!k) continue; const s = d.createElement('style'); if (l.media) s.media = l.media; s.textContent = arreglaCss(await texto(k), k); l.replaceWith(s); }
+    d.querySelectorAll('style').forEach((s) => { s.textContent = arreglaCss(s.textContent, pagina); });
+    d.querySelectorAll('[style*="url("]').forEach((e) => e.setAttribute('style', arreglaCss(e.getAttribute('style'), pagina)));
+    for (const a of ['src', 'poster', 'data', 'xlink:href']) d.querySelectorAll(`[${CSS.escape(a)}]`).forEach((e) => { const k = busca(e.getAttribute(a), pagina); if (k) e.setAttribute(a, url(k)); });
+    d.querySelectorAll('[srcset]').forEach((e) => e.setAttribute('srcset', e.getAttribute('srcset').split(',').map((p) => { const [r, ...x] = p.trim().split(/\s+/), k = busca(r, pagina); return [k ? url(k) : r, ...x].join(' '); }).join(', ')));
+    d.querySelectorAll('image[href],use[href],link[href]').forEach((e) => { const k = busca(e.getAttribute('href'), pagina); if (k) e.setAttribute('href', url(k)); });
+    d.querySelectorAll('a[href]').forEach((e) => { const r = e.getAttribute('href'), k = busca(r, pagina); if (k && /\.html?$/i.test(k)) { e.setAttribute('data-taller', k); } else if (k) { e.setAttribute('href', url(k)); e.setAttribute('download', k.split('/').pop()); } else if (/^https?:/i.test(r)) { e.target = '_blank'; e.rel = 'noopener'; } });
+    const s = d.createElement('script'); s.textContent = 'window.__taller.listo()'; d.body.append(s);
+    document.open(); document.write('<!doctype html>' + d.documentElement.outerHTML); document.close();
+  }
+  window.__taller = { listo() {
+    document.addEventListener('click', (e) => { const a = e.target.closest?.('a[data-taller]'); if (a) { e.preventDefault(); abre(a.dataset.taller); } }, true);
+    parent.postMessage({ taller: 'listo', titulo: document.title }, '*');
+  } };
+  addEventListener('error', (e) => parent.postMessage({ taller: 'error', texto: String(e.message || '').slice(0, 160) }, '*'));
+  const oye = (e) => { if (e.source !== parent || !e.data?.archivos) return; removeEventListener('message', oye); ARCH = Object.fromEntries(e.data.archivos.map((a) => [a.n, a])); abre(e.data.pagina).catch((x) => parent.postMessage({ taller: 'error', texto: String(x) }, '*')); };
+  addEventListener('message', oye);
+  parent.postMessage({ taller: 'pide' }, '*');
+})();
+</script></body></html>

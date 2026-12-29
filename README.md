@@ -20,6 +20,9 @@ Con **el mismo usuario y contraseña de [Repers Academy](https://gianstuardo24.g
 | Propuestas: imágenes | Supabase Storage, depósito privado `propuestas` (links temporales de 6 h, solo con sesión) |
 | Propuestas: recorrido de la app | Supabase Storage, depósito privado `recorrido`; aquí solo está el código que lo abre (`recorrido/`) |
 | Propuestas: comentarios y votos del recorrido | Supabase, tabla `equipo_opiniones` (`supabase/migraciones/008_opiniones_recorrido.sql`) |
+| Taller: fichas de lo que importa cada integrante | Supabase, tabla `equipo_taller` (`supabase/migraciones/009_taller_reportes.sql`) |
+| Taller: archivos | Cloudflare R2, carpeta `taller/<ficha>/` (función `taller-media`, código en `supabase/funciones/`) |
+| Reportes del día y notas | Supabase, tablas `equipo_reportes` y `equipo_bitacora` (migración 009) |
 | Lista para cotizar: fotos | Mismo depósito privado, carpeta `cotizar/` (columna `imagen` de `equipo_cotizar`) |
 | Lista para cotizar: entrega, contacto, próximo paso, pago, responsable y link | Tabla `equipo_cotizar` (`supabase/migraciones/007_cotizar_ficha.sql`) |
 
@@ -47,6 +50,24 @@ Desde el 27-dic-2026 muestra **el recorrido de la app**: la portada, un botón p
 - **Para cambiar el recorrido:** subir los archivos a una carpeta nueva del depósito `recorrido` y poner su nombre en `VERSION` (`recorrido/abre.js`) y en `REC.v` (`index.html`). Las opiniones siguen, porque van con `REC.id`.
 
 Las listas para votar (tarjetas con imagen, precio, 👍 y 👎) siguen funcionando para lo que venga: tabla `equipo_propuestas` y función `equipo_propuesta_votar`. La lista «Productos con Reper» (15 propuestas) ya se cerró: está guardada en la base y no se muestra (`CERRADA` en `index.html`).
+
+## Taller (`js/taller.js`, `taller/marco.html`)
+
+Cada integrante importa algo que armó (página HTML con sus archivos, carpeta, ZIP, videos, imágenes o PDF), lo prueba aquí y lo muestra al equipo.
+
+- **Estados:** borrador (solo lo ve quien lo hizo), para opinar, con cambios por hacer y aprobada. Aprobar y dejar una página en el menú es solo del administrador; una versión nueva de algo aprobado vuelve a «Para opinar».
+- **Aislado:** lo importado se abre en un marco `sandbox` sin `allow-same-origin`, así que no ve la sesión, los datos ni las cookies del Cerebro. `taller/marco.html` recibe los archivos por mensaje y arregla sus enlaces internos.
+- **Votos y comentarios:** tabla `equipo_opiniones`, con `recorrido = 'taller'` y `paso = <ficha>`.
+- **Topes:** 300 MB por archivo, 200 archivos por ficha y 2 GB para todo el Taller. Para subir desde el navegador, la regla CORS del bucket debe permitir `PUT` a esta página.
+
+## Reportes (`js/reportes.js`)
+
+Qué se hizo cada día y qué quedó pendiente, por persona. Los escribe una tarea programada cada noche; el día en curso se arma solo con lo que ya está en el Cerebro.
+
+- Los ve solo el administrador, salvo los días que comparta.
+- `equipo_reportes.datos`: `{hecho:[{t,a,q,u}], decidido:[{t}], pend:[{t,q,d,u}]}` (texto, área, persona, link y desde cuándo espera). `q = 'claude'` se muestra a nombre del administrador.
+
+Las dos secciones viven en su propio archivo: agregan una función a `window.MODULOS` y `index.html` les pasa lo que necesitan (`CTX`).
 
 ## Editor de reels (`editor/`)
 

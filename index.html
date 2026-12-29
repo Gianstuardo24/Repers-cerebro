@@ -319,6 +319,8 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
+<script src="js/taller.js"></script>
+<script src="js/reportes.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -353,10 +355,11 @@ const ADM=()=>P[ADMK]?.nom||'el administrador';
 
 // ── navegación ──
 const SECS=[['hoy','Hoy','hoy'],['tar','Tareas','tar'],['cal','Calendario','cal'],['equipo','Equipo','eq'],['her','Herramientas','her'],['prop','Propuestas','prop'],['rec','Recursos','rec']];
+const MOD={};
 function nav(){const mias=T.filter(t=>t.who===quien()&&abierta(t)),nuevas=mias.filter(t=>t.est==='hacer'&&!t.vista).length;
- const it=([k,n,i])=>`<button class="nv ${pg===k?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&mias.length?`<span class="k ${nuevas?'n':''}">${nuevas||mias.length}</span>`:''}${k==='prop'&&porVotar()?`<span class="k n" title="Te falta opinar">${porVotar()}</span>`:''}</button>`;
- const hs=TOOLS.filter(x=>x.tipo==='interna'&&x.para.includes(quien()));$('#nav').innerHTML=SECS.map(it).join('')+(hs.length?`<div class="lbl">Tus herramientas</div>`+hs.map(x=>it(['h-'+x.k,x.c,x.ic])).join(''):'')+(dueno?`<div class="lbl">Solo tú</div>`+it(['acc','Accesos','key']):'');
- const ab=['hoy','tar','cal','her'],pend=porVotar(),enMenu=!ab.includes(pg)&&!pg.startsWith('h-');
+ const it=([k,n,i])=>`<button class="nv ${pg===k?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&mias.length?`<span class="k ${nuevas?'n':''}">${nuevas||mias.length}</span>`:''}${k==='prop'&&porVotar()?`<span class="k n" title="Te falta opinar">${porVotar()}</span>`:''}${MOD[k]?.aviso?.()?`<span class="k n" title="${esc(MOD[k].titulo||'')}">${MOD[k].aviso()}</span>`:''}</button>`;
+ const hs=TOOLS.filter(x=>x.tipo==='interna'&&x.para.includes(quien()));$('#nav').innerHTML=SECS.map(it).join('')+(hs.length?`<div class="lbl">Tus herramientas</div>`+hs.map(x=>it(['h-'+x.k,x.c,x.ic])).join(''):'')+(paginas().length?`<div class="lbl">Páginas del equipo</div>`+paginas().map(x=>`<button class="nv" data-tver="${x.id}">${ic(x.ic)}${esc(x.t)}</button>`).join(''):'')+(dueno?`<div class="lbl">Solo tú</div>`+it(['acc','Accesos','key']):'');
+ const ab=['hoy','tar','cal','her'],pend=porVotar()+(MOD.tal?.aviso()||0),enMenu=!ab.includes(pg)&&!pg.startsWith('h-');
  $('#bnav').innerHTML=ab.map(k=>SECS.find(x=>x[0]===k)).map(([k,n,i])=>`<button class="${pg===k||(k==='her'&&pg.startsWith('h-'))?'on':''}" data-pg="${k}">${ic(i)}${n}${k==='tar'&&nuevas?`<em>${nuevas}</em>`:''}</button>`).join('')+`<button class="${enMenu?'on':''}" data-menu="1" aria-haspopup="dialog">${ic('menu')}Menú${pend?`<em>${pend}</em>`:''}</button>`;
  if(!$('#menu').hidden)$('#menu').innerHTML=menuHtml();
  $('#ttool').textContent=pg.startsWith('h-')&&VIVAS[pg.slice(2)]?VIVAS[pg.slice(2)].t:'';document.body.classList.toggle('entool',pg.startsWith('h-')&&!!VIVAS[pg.slice(2)]);
@@ -365,13 +368,15 @@ function nav(){const mias=T.filter(t=>t.who===quien()&&abierta(t)),nuevas=mias.f
  $('#nueva').hidden=!puedeEscribir()||!yo;
  if(dueno){$('#vc').hidden=false;$('#vcs').innerHTML=Object.keys(P).map(k=>`<button data-vc="${k}" class="${quien()===k?'on':''}">${esc(P[k].nom)}</button>`).join('')}}
 // ── menú completo del teléfono: todo lo que en el computador está en la barra lateral ──
+const paginas=()=>MOD.tal?.menu()||[];
 function menuHtml(){const q=quien();if(!q||!P[yo])return '';const n=T.filter(t=>t.who===q&&t.est==='hacer'&&!t.vista).length,v=porVotar();
  const a=(k,t,i,c='',b=0)=>`<button class="${c}${pg===k?' on':''}" data-pg="${k}"><i>${ic(i)}</i>${esc(t)}${b?`<em>${b}</em>`:''}</button>`;
  const hs=TOOLS.filter(x=>x.para.includes(q));
  return `<div class="asa"><button data-cerrar="1" aria-label="Cerrar el menú"></button></div>
  <div class="mcab">${avatar(yo)}<div><b>${esc(P[yo].nom)}</b><span>${esc(P[yo].cargo)}</span></div></div>
- <div class="mti">Secciones</div><div class="apps">${SECS.map(([k,t,i])=>a(k,t,i,'',k==='tar'?n:k==='prop'?v:0)).join('')}${dueno?a('acc','Accesos','key'):''}</div>
+ <div class="mti">Secciones</div><div class="apps">${SECS.map(([k,t,i])=>a(k,t,i,'',k==='tar'?n:k==='prop'?v:MOD[k]?.aviso?.()||0)).join('')}${dueno?a('acc','Accesos','key'):''}</div>
  ${hs.length?`<div class="mti">Tus herramientas</div><div class="apps">${hs.map(x=>x.tipo==='interna'?a('h-'+x.k,x.c,x.ic,'h'):`<a class="h" href="${esc(x.u)}" target="_blank" rel="noopener"><i>${ic(x.ic)}</i>${esc(x.c)}</a>`).join('')}</div>`:''}
+ ${paginas().length?`<div class="mti">Páginas del equipo</div><div class="apps">${paginas().map(x=>`<button class="h" data-tver="${x.id}"><i>${ic(x.ic)}</i>${esc(x.t)}</button>`).join('')}</div>`:''}
  ${dueno?`<div class="mvc"><span>Ver como</span><div class="seg">${Object.keys(P).map(k=>`<button data-vc="${k}" class="${q===k?'on':''}">${esc(P[k].nom)}</button>`).join('')}</div></div>`:'<div style="height:12px"></div>'}
  ${ESAPP?'':`<button class="mfi" data-inst="1">${ic('inst')}<span>Instalar como app<small>Queda con su ícono, como cualquier otra</small></span></button>`}
  <button class="mfi" data-salir="1">${ic('salir')}<span>Salir de mi cuenta</span></button>`}
@@ -386,7 +391,7 @@ const PASOS={ios:['Abre esta página en <b>Safari</b>.','Toca <b>Compartir</b> (
  mac:['En el menú de arriba, abre <b>Archivo</b>.','Elige <b>Agregar al Dock</b>.','Toca <b>Agregar</b>: queda como una app más del Mac.'],
  pc:['Mira el final de la barra de la dirección: hay un ícono de pantalla con una flecha.','Tócalo y elige <b>Instalar</b>.','Si no aparece, abre los tres puntos <b>⋮</b> → <b>Enviar, guardar y compartir</b> → <b>Instalar página como app</b>.']};
 function abrirInst(){cerrarMenu();const d=$('#dlgI');d.innerHTML=`<div class="apr"><img src="img/app-192.png?v=2" alt=""><div><h2 id="dlgIT" style="margin:0">Cerebro como app</h2><span style="color:var(--mut)">Se abre desde su ícono, a pantalla completa</span></div></div>${instEv?'':`<ol class="step">${PASOS[DISP].map(x=>`<li>${x}</li>`).join('')}</ol>`}<div class="nota" style="font-size:14px">La primera vez puede pedirte tu usuario y contraseña. Después queda abierta.</div><div class="acts" style="margin-top:14px"><button type="button" class="btn" data-cerrar="1">${instEv?'Ahora no':'Entendido'}</button>${instEv?'<button type="button" class="btn p" data-instya="1">Instalar</button>':''}</div>`;$('#ov').hidden=false;d.hidden=false}
-function ir(k,atras){const antes=pg;pg=k;pintar();ping();window.scrollTo({top:0});document.body.classList.remove('bajando');try{if(!atras)history[antes===k?'replaceState':'pushState'](null,'','#'+k)}catch{}}
+function ir(k,atras){const antes=pg;pg=k;delete $('#vista').dataset.ya;pintar();ping();window.scrollTo({top:0});document.body.classList.remove('bajando');try{if(!atras)history[antes===k?'replaceState':'pushState'](null,'','#'+k)}catch{}}
 {let y0=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)<8)return;document.body.classList.toggle('bajando',y>y0&&y>80);y0=y},{passive:true})}
 
 // ── piezas ──
@@ -451,7 +456,7 @@ function ping(forzar){if(!perfil||!yo)return;const t=Date.now();if(!forzar&&t-tP
 async function cargarActividad(){if(!dueno)return;try{
  const [a,p]=await Promise.all([sb.from('equipo_actividad').select('creado,usuario,tabla,accion,titulo,detalle').order('creado',{ascending:false}).limit(40),sb.from('equipo_presencia').select('usuario,visto,donde')]);
  if(!a.error)ACT=a.data||[];if(!p.error)PRES=p.data||[];const b=$('#actBox');if(b)b.outerHTML=actividadHtml()}catch(e){console.error(e)}}
-const DONDE={prop:'Propuestas',hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief','h-guiones':'Guiones',guiones:'Guiones',editor2:'Editor nuevo (prueba)'};
+const DONDE={prop:'Propuestas',tal:'Taller',rep:'Reportes',hoy:'Hoy',tar:'Tareas',cal:'Calendario',equipo:'Equipo',her:'Herramientas',rec:'Recursos',acc:'Accesos','h-cotizar':'Lista para cotizar','h-editor':'Editor de reels',editor:'Editor de reels','h-libreria':'Librería',libreria:'Librería','h-brief':'Brief',brief:'Brief','h-guiones':'Guiones',guiones:'Guiones',editor2:'Editor nuevo (prueba)'};
 const EST={hacer:'Por hacer',curso:'En curso',listo:'Listo'};
 const persId=id=>{const pf=PERF.find(x=>x.id===id);return pf?persDe(pf.usuario):null};
 function haceT(ts){const s=(Date.now()-new Date(ts).getTime())/1000;if(s<90)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';
@@ -609,7 +614,7 @@ async function copiarFaltan(){const F2=COT.filter(faltaC);
 
 function pintar(){const q=quien();if(!q){nav();return}if(pg==='acc'&&!dueno)pg='hoy';
  const kv=pg.startsWith('h-')?pg.slice(2):'',viva=!!VIVAS[kv];$('#vista').hidden=viva;$('#vivas').hidden=!viva;
- if(viva)pintarViva(kv);else $('#vista').innerHTML=(V[pg]||V.hoy)();nav()}
+ if(viva)pintarViva(kv);else{const v=$('#vista'),m=MOD[pg];if(m&&v.dataset.ya===pg)m.refresca();else{v.innerHTML=(V[pg]||V.hoy)();v.dataset.ya=pg;m?.despues?.()}}nav()}
 // ── herramientas vivas (se cargan una vez y quedan abiertas) ──
 const VIVAS={editor:{src:'editor/',t:'Editor de reels',n:'Lo que guardes aquí lo ve el equipo'},libreria:{src:'libreria/',t:'Librería Repers',n:'Toca una pieza para verla y descargarla'},brief:{src:'brief/',t:'Brief de redes',n:'La guía para hacer los reels de Repers'},guiones:{src:'guiones/',t:'Guiones de anuncios',n:'La versión oficial se ve en vivo; cada uno puede hacer la suya'}};
 function pintarViva(k){const box=$('#vivas');let w=box.querySelector(`[data-k="${k}"]`);
@@ -621,6 +626,10 @@ function ajustarViva(){const box=$('#vivas');if(box.hidden)return;const f=box.qu
  const bn=$('#bnav'),abajo=bn&&getComputedStyle(bn).display!=='none'?bn.offsetHeight:0;f.style.height=Math.max(360,innerHeight-f.getBoundingClientRect().top-abajo)+'px'}
 addEventListener('resize',ajustarViva);
 V['h-editor']=()=>'';V['h-libreria']=()=>'';V['h-brief']=()=>'';V['h-guiones']=()=>'';
+// ── secciones en su propio archivo: reciben lo que necesitan de esta página ──
+const CTX={$,esc,ic,IC,toast,avatar,haceT,vacio,fd,ddt,sumD,difD,hoyISO,persId:id=>persId(id),pintar,nav,ir,escribir,puedeEscribir,mirando,ADM,get sb(){return sb},get P(){return P},get T(){return T},get pg(){return pg},get ver(){return ver},get yo(){return yo},get perfil(){return perfil},get dueno(){return dueno}};
+for(const f of window.MODULOS||[]){const m=f(CTX);MOD[m.k]=m;V[m.k]=m.vista;SECS.splice(SECS.findIndex(x=>x[0]===m.tras)+1,0,m.seccion)}
+const cargarMod=()=>Promise.all(Object.values(MOD).map(m=>m.cargar().catch(e=>console.error(m.k,e))));
 // ── avisos ──
 function avisos(){const a=[];if(sinRed)a.push(['w','📴 Sin internet: estás viendo lo último guardado ('+haceT(sinRed)+'). Se pone al día solo cuando vuelva.']);if(mirando())a.push(['i',`👀 Estás mirando como <b>${esc(P[ver]?.nom||'')}</b>: es solo para mirar. <button class="lnk" data-vc="${esc(yo)}">Volver a mi vista</button>`]);if(soloLectura)a.push(['w','Puedes ver todo, pero no guardar cambios. Avísale a '+esc(ADM())+'.']);
  if(perfil&&!cargado.t&&cargado.lento)a.push(['w','Todavía no se pueden traer las tareas. Si sigue así, recarga la página en un rato.']);
@@ -667,6 +676,7 @@ $('#palIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Arro
 // ── eventos ──
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-pg]');if(!b)return;const d=b.dataset;
  if(d.pg){if(!$('#menu').hidden)cerrarCapas();ir(d.pg);return}
+ if(d.tver&&!b.closest('#vista')){if(!$('#menu').hidden)cerrarCapas();return}
  if(d.menu){$('#menu').hidden?abrirMenu():cerrarCapas();return}
  if(d.cerrar){cerrarCapas();return}
  if(d.inst){abrirInst();return}
@@ -678,7 +688,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.kbc){kbC=d.kbc;pintar();return}
  if(d.kbf){kbF=d.kbf;pintar();return}
  if(d.verde){kbF=d.verde;ir('tar');return}
- if(d.vc){ver=d.vc===yo?null:d.vc;cerrarCapas();pintar();avisos();return}
+ if(d.vc){ver=d.vc===yo?null:d.vc;delete $('#vista').dataset.ya;cerrarCapas();pintar();avisos();return}
  if(d.pi!==undefined){const x=palItems[+d.pi];cerrarCapas();ir(x.k);return}
  if(d.delf){escribir(()=>sb.from('equipo_fechas').delete().eq('id',d.delf),'Fecha quitada');return}
  if(d.cf){cotF=d.cf;pintar();return}
@@ -723,7 +733,7 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const b=$('#
  try{await entrar($('#lU').value,$('#lC').value);await iniciar()}catch(x){err.textContent=x.message||'No se pudo entrar.';b.disabled=false;b.textContent='Entrar'}});
 // lo que el recorrido guardó en este equipo también se borra al salir
 const borrarRecorrido=()=>{try{caches.keys().then(ks=>ks.filter(k=>k.startsWith('recorrido-')).forEach(k=>caches.delete(k))).catch(()=>{})}catch{}};
-async function salir(){borrarCopia();borrarRecorrido();try{await sb.auth.signOut()}catch{}perfil=null;yo=null;ver=null;T=[];F=[];COT=[];PROP=[];OPI=[];PORT=portP=null;location.hash='';mostrarLogin()}
+async function salir(){borrarCopia();borrarRecorrido();try{await sb.auth.signOut()}catch{}perfil=null;yo=null;ver=null;T=[];F=[];COT=[];PROP=[];OPI=[];PORT=portP=null;Object.values(MOD).forEach(m=>m.limpia());location.hash='';mostrarLogin()}
 const persDe=u=>Object.keys(P).find(k=>P[k].usuario===u)||null;
 
 // ── datos (Supabase, en vivo para todo el equipo) ──
@@ -753,10 +763,10 @@ function usarCopia(id){try{const c=JSON.parse(LS.get(COPIA)||'null');if(!c||(id&
 const borrarCopia=()=>{try{localStorage.removeItem(COPIA)}catch{}};
 let tRec=null,cargando=false,canal=null;
 function recargar(){if(!perfil)return;clearTimeout(tRec);tRec=setTimeout(async()=>{if(cargando){recargar();return}cargando=true;
- try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi()]);sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar()}
+ try{await cargarPerfiles();await cargarAjustes();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi(),cargarMod()]);sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar()}
  catch(e){console.error(e);if(/JWT|token|session/i.test(String(e?.message||'')))mostrarLogin('Tu sesión venció: vuelve a entrar.');else if(!navigator.onLine){sinRed=sinRed||Date.now();avisos()}}finally{cargando=false}},250)}
 addEventListener('online',()=>recargar());
-function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar','equipo_propuestas','equipo_opiniones'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());if(dueno)canal.on('postgres_changes',{event:'INSERT',schema:'public',table:'equipo_actividad'},()=>cargarActividad());canal.subscribe()}
+function suscribir(){if(canal)return;canal=sb.channel('cerebro-equipo');for(const t of ['equipo_tareas','equipo_fechas','equipo_ajustes','equipo_cotizar','equipo_propuestas','equipo_opiniones',...Object.values(MOD).flatMap(m=>m.tablas)])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargar());if(dueno)canal.on('postgres_changes',{event:'INSERT',schema:'public',table:'equipo_actividad'},()=>cargarActividad());canal.subscribe()}
 async function iniciar(){const {data,error:es}=await sb.auth.getSession();if(!data.session){if((es||!navigator.onLine)&&(sinRed=usarCopia())){avisos();return}borrarCopia();mostrarLogin();return}
  const en=usarCopia(data.session.user.id);
  const {data:p,error}=await sb.from('academia_perfiles').select('id,usuario,nombre,rol,clave_temporal').eq('id',data.session.user.id).maybeSingle();
@@ -767,7 +777,7 @@ async function iniciar(){const {data,error:es}=await sb.auth.getSession();if(!da
  let tm=setTimeout(()=>{cargado.lento=true;avisos()},10000);
  try{await cargarPerfiles();await cargarAjustes();yo=persDe(p.usuario);
   if(!yo){mostrarAviso('Falta tu ficha',`Tu cuenta (@${esc(p.usuario)}) todavía no está en el equipo del Cerebro. Pídele a ${esc(ADM())} que te agregue.`);return}
-  ocultarLogin();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi()])}
+  ocultarLogin();await Promise.all([cargarTareas(),cargarFechas(),cargarCot(),cargarProp(),cargarOpi(),cargarMod()])}
  catch(e){console.error(e);if(en){sinRed=en;avisos();return}mostrarLogin('No se pudo conectar. Revisa tu internet y vuelve a intentar.');return}finally{clearTimeout(tm)}
  sinRed=0;guardarCopia();avisos();if(!$('#dlg').hidden||!$('#dlgC').hidden||!$('#dlgP').hidden)nav();else pintar();suscribir();ping(true);if(dueno)cargarActividad()}
 addEventListener('focus',()=>recargar());document.addEventListener('visibilitychange',()=>{if(!document.hidden)recargar()});setInterval(()=>{if(!document.hidden)recargar()},120000);
